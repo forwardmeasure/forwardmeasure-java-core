@@ -49,7 +49,7 @@ class ModelContractsTest {
   private static final String DIRECTORY = "/META-INF/forwardmeasure/model-contracts/";
   private static final String OPENAI = "openai-chat-completions.openapi.yaml";
   private static final String ANTHROPIC = "anthropic-messages.openapi.yaml";
-  private static final ObjectMapper JSON = new ObjectMapper();
+  private static final ObjectMapper JSON = JsonTrees.mapper();
 
   private static final java.nio.file.Path OFFICIAL =
       java.nio.file.Path.of("src/main/openai/openai-openapi.yaml");

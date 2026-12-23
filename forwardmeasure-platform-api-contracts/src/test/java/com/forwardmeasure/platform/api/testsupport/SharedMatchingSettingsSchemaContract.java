@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.forwardmeasure.platform.api.LinearYamlFactory;
 import java.util.Set;
 import java.util.TreeSet;
@@ -41,7 +40,11 @@ public abstract class SharedMatchingSettingsSchemaContract {
       assertNotNull(source, productDocument());
       assertNotNull(canonical, "Matching settings contract missing from the dependency artifact");
       var actual = LinearYamlFactory.mapper().readTree(source).path("components").path("schemas");
-      var expected = new ObjectMapper().readTree(canonical).path("components").path("schemas");
+      var expected =
+          com.forwardmeasure.platform.api.JsonTrees.mapper()
+              .readTree(canonical)
+              .path("components")
+              .path("schemas");
       assertTrue(expected.size() > 0, SHARED + " has no schemas");
       Set<String> takingValues = new TreeSet<>();
       try (var data = getClass().getResourceAsStream(SHARED + ".catalogue-values.json")) {

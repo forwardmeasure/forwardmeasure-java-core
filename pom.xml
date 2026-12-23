@@ -51,6 +51,11 @@
     <tag>HEAD</tag>
   </scm>
 
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/forwardmeasure/forwardmeasure-java-core/issues</url>
+  </issueManagement>
+
   <properties>
     <revision>1.1.0</revision>
   </properties>

@@ -54,7 +54,7 @@ public abstract class CursorPagingContract {
       Set.of("offset", "after", "start", "page", "page_size", "page_token", "skip");
 
   private static final ObjectMapper YAML = LinearYamlFactory.mapper();
-  private static final ObjectMapper JSON = new ObjectMapper();
+  private static final ObjectMapper JSON = com.forwardmeasure.platform.api.JsonTrees.mapper();
   private static final Set<String> METHODS =
       Set.of("get", "put", "post", "delete", "patch", "head", "options", "trace");
 

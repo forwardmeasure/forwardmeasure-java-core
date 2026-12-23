@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.forwardmeasure.platform.api.LinearYamlFactory;
 import org.junit.jupiter.api.Test;
@@ -32,7 +31,11 @@ public abstract class SharedProblemSchemaContract {
       assertNotNull(source, productDocument());
       assertNotNull(canonical, "Canonical platform contract missing from the dependency artifact");
       var document = LinearYamlFactory.mapper().readTree(source);
-      var expected = new ObjectMapper().readTree(canonical).path("components").path("schemas");
+      var expected =
+          com.forwardmeasure.platform.api.JsonTrees.mapper()
+              .readTree(canonical)
+              .path("components")
+              .path("schemas");
       var actual = document.path("components").path("schemas");
       // Every shared schema: the problem, its violation, and the platform's types and codes.
       for (String name : (Iterable<String>) expected::fieldNames) {

@@ -14,7 +14,6 @@ package com.forwardmeasure.platform.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.util.HashSet;
@@ -35,8 +34,7 @@ class GleifContractTest {
   void provenancePinsTheExactPublishedOperation() throws Exception {
     String name = "gleif-lei-records.openapi.yaml";
     byte[] bytes = resource("openapi/" + name);
-    var pin =
-        new ObjectMapper().readTree(resource("gleif-contract-provenance.json")).required(name);
+    var pin = JsonTrees.read(resource("gleif-contract-provenance.json")).required(name);
     assertEquals("ForwardMeasure", pin.required("author").asText());
     assertEquals("https://api.gleif.org/docs", pin.required("source_url").asText());
     assertEquals(

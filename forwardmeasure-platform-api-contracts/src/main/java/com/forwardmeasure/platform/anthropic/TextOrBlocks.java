@@ -30,7 +30,7 @@ public sealed interface TextOrBlocks extends Serializable {
   }
 
   record Blocks(@JsonValue List<TextBlockParam> values) implements TextOrBlocks {
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = com.forwardmeasure.platform.api.JsonTrees.mapper();
 
     public Blocks {
       values = List.copyOf(values);

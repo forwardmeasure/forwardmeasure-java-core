@@ -13,7 +13,6 @@ package com.forwardmeasure.platform.api.testsupport;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.forwardmeasure.platform.api.LinearYamlFactory;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +32,11 @@ public abstract class SharedAgentSettingsSchemaContract {
       assertNotNull(source, productDocument());
       assertNotNull(canonical, "Agent settings contract missing from the dependency artifact");
       var actual = LinearYamlFactory.mapper().readTree(source).path("components").path("schemas");
-      var expected = new ObjectMapper().readTree(canonical).path("components").path("schemas");
+      var expected =
+          com.forwardmeasure.platform.api.JsonTrees.mapper()
+              .readTree(canonical)
+              .path("components")
+              .path("schemas");
       for (String name :
           new String[] {
             "SettingRange",

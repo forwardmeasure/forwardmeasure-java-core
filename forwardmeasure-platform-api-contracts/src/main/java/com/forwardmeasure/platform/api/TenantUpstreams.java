@@ -29,7 +29,7 @@ public final class TenantUpstreams {
   private static final System.Logger LOGGER = System.getLogger(TenantUpstreams.class.getName());
 
   private static final String TENANT_DID_ATTRIBUTE = "forwardmeasure.tenant-did";
-  private static final ObjectMapper JSON = new ObjectMapper();
+  private static final ObjectMapper JSON = JsonTrees.mapper();
 
   private final String everyTenant;
   private final Map<String, String> byTenant;
