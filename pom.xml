@@ -66,5 +66,12 @@
     <module>forwardmeasure-platform-identifiers</module>
     <module>forwardmeasure-platform-dependency-retry</module>
     <module>forwardmeasure-platform-api-contracts</module>
+    <module>forwardmeasure-platform-server-jaxrs</module>
+    <module>forwardmeasure-platform-netty-http</module>
+    <module>forwardmeasure-platform-quarkus-http</module>
+    <module>forwardmeasure-platform-spring-http</module>
+    <module>forwardmeasure-platform-micronaut-http</module>
+    <module>forwardmeasure-platform-quarkus-security</module>
+    <module>forwardmeasure-platform-spring-security</module>
   </modules>
 </project>
