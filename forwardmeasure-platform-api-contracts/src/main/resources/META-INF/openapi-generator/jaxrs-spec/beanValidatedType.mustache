@@ -1,0 +1,9 @@
+{{! Licensed to the Apache Software Foundation (ASF) under one or more contributor license
+    agreements. See the NOTICE file distributed with this work for additional information
+    regarding copyright ownership. The ASF licenses this file to You under the Apache License,
+    Version 2.0 (the "License"); you may not use this file except in compliance with the
+    License. You may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software distributed under the
+    License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+    either express or implied. See the License for the specific language governing permissions
+    and limitations under the License. }}{{! Overrides jaxrs-spec 7.25.0's beanValidatedType: element-level constraints for maps as well as arrays (see beanValidation.mustache). }}{{! A container of model elements uses the codegen's own composed type: it already carries the element's @Valid, placed legally before the simple name even when the element is a mapped, fully qualified class (such as Jackson's JsonNode for GraphSON values), where prefixing the qualified name with @Valid is invalid Java. Every other element keeps its element-level constraints (@Size, @Pattern ...) from beanValidation. }}{{#isArray}}{{#items.isModel}}{{{datatypeWithEnum}}}{{/items.isModel}}{{^items.isModel}}{{baseType}}<{{#items}}{{#useBeanValidation}}{{>beanValidation}}{{/useBeanValidation}}{{>beanValidatedType}}{{/items}}>{{/items.isModel}}{{/isArray}}{{#isMap}}{{#items.isModel}}{{{datatypeWithEnum}}}{{/items.isModel}}{{^items.isModel}}Map<String, {{#items}}{{#useBeanValidation}}{{>beanValidation}}{{/useBeanValidation}}{{>beanValidatedType}}{{/items}}>{{/items.isModel}}{{/isMap}}{{^isArray}}{{^isMap}}{{{datatypeWithEnum}}}{{/isMap}}{{/isArray}}

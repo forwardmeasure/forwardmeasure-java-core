@@ -1,0 +1,226 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ForwardMeasure Model Profile Catalogue",
+    "version": "1.0.0",
+    "description": "The one document a cluster publishes about its language-model profiles: every profile it offers, by name, and the profiles each tenant is granted, by the tenant's DID. The platform renders it from platform.llmProfiles and the tenants' grants and mounts it into the services that choose a model at run time; forwardmeasure-platform-model-profiles is the only code that reads it. It holds no secret: a profile names the credential holding its key, never the key."
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "ModelProfileCatalogue": {
+        "title": "ModelProfileCatalogue",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The profiles a cluster offers and the profiles each of its tenants may use.",
+        "required": [
+          "profiles",
+          "tenants"
+        ],
+        "properties": {
+          "profiles": {
+            "type": "object",
+            "description": "Profile name to the profile.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ModelProfile"
+            }
+          },
+          "tenants": {
+            "type": "object",
+            "description": "Tenant DID to that tenant's grants. A tenant the catalogue does not name is granted nothing.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TenantModelProfiles"
+            }
+          }
+        }
+      },
+      "ModelProfile": {
+        "title": "ModelProfile",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "One model configuration: where the model is served, the API it speaks, the model asked for, how a request to it is sized and shaped, and the credential holding its key.",
+        "required": [
+          "url",
+          "wire_format",
+          "model_id",
+          "reported_model_ids",
+          "request_parameters",
+          "context_tokens",
+          "characters_per_token",
+          "framing_tokens",
+          "reply_sizing",
+          "structured_output",
+          "api_key_credential"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1,
+            "description": "The full endpoint URL requests are sent to."
+          },
+          "wire_format": {
+            "$ref": "#/components/schemas/ModelWireFormat"
+          },
+          "model_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The model a request asks for."
+          },
+          "reported_model_ids": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The identifiers the provider may report for model_id when it answers, such as a dated snapshot of an alias.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "request_parameters": {
+            "$ref": "#/components/schemas/ModelRequestParameters"
+          },
+          "reply_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 1,
+            "description": "The reply's budget in tokens, whichever request parameter states it. Absent when the profile states no cap."
+          },
+          "context_tokens": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "The model's context window in tokens: prompt, input and reply together."
+          },
+          "characters_per_token": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 0,
+            "description": "How many characters of input one token of the model covers, conservatively."
+          },
+          "framing_tokens": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "The tokens the message layout itself costs, beside the prompt and the input."
+          },
+          "reply_sizing": {
+            "$ref": "#/components/schemas/ModelReplySizing"
+          },
+          "structured_output": {
+            "$ref": "#/components/schemas/StructuredOutput"
+          },
+          "on_schema_refused": {
+            "description": "With structured output schema, what a request does when the provider refuses the reply schema. Absent with any other structured output.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnSchemaRefused"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "serving_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "For a profile whose model the cluster serves itself: the SHA-256 of what serves it (its model catalogue entry, the serving image and the serving chart), so a proof of an agent's request on the profile can be keyed by it. Absent for a profile served elsewhere."
+          },
+          "api_key_credential": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "description": "The name of the platform credential holding the profile's API key, and of the file the key is mounted as. Never the key."
+          }
+        }
+      },
+      "ModelReplySizing": {
+        "title": "ModelReplySizing",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "How the model's reply grows with a document: expected tokens are base_tokens, plus tokens_per_distinct_mark for each distinct mark text, plus tokens_per_mark for each mark, plus tokens_per_code_point for each owned code point.",
+        "required": [
+          "base_tokens",
+          "tokens_per_distinct_mark",
+          "tokens_per_mark",
+          "tokens_per_code_point",
+          "margin_code_points"
+        ],
+        "properties": {
+          "base_tokens": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 0
+          },
+          "tokens_per_distinct_mark": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 0
+          },
+          "tokens_per_mark": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 0
+          },
+          "tokens_per_code_point": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 0
+          },
+          "margin_code_points": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "The read-only source margin, in code points."
+          }
+        }
+      },
+      "TenantModelProfiles": {
+        "title": "TenantModelProfiles",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "What one tenant may use.",
+        "required": [
+          "granted_profiles"
+        ],
+        "properties": {
+          "granted_profiles": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "The names of the profiles the tenant may use, each a key of the catalogue's profiles.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "ModelProfileRefusalCode": {
+        "title": "ModelProfileRefusalCode",
+        "type": "string",
+        "description": "Why a tenant was refused a profile: MODEL_PROFILE_UNKNOWN, the catalogue offers no profile of that name; MODEL_PROFILE_NOT_GRANTED, the catalogue offers it and the tenant is not granted it. A code never changes meaning.",
+        "enum": [
+          "MODEL_PROFILE_UNKNOWN",
+          "MODEL_PROFILE_NOT_GRANTED"
+        ]
+      },
+      "ModelWireFormat": {
+        "$ref": "llm-profile-v1.json#/components/schemas/ModelWireFormat"
+      },
+      "ModelRequestParameters": {
+        "$ref": "llm-profile-v1.json#/components/schemas/ModelRequestParameters"
+      },
+      "StructuredOutput": {
+        "$ref": "llm-profile-v1.json#/components/schemas/StructuredOutput"
+      },
+      "OnSchemaRefused": {
+        "$ref": "llm-profile-v1.json#/components/schemas/OnSchemaRefused"
+      }
+    }
+  }
+}

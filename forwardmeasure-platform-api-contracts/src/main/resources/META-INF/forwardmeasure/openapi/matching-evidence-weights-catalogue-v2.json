@@ -1,0 +1,69 @@
+{
+  "settings": {
+    "name": {
+      "label": "Name",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "date": {
+      "label": "Date",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "geography": {
+      "label": "Country",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "identifier": {
+      "label": "Identifier",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "attribute": {
+      "label": "Attributes",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "/components/schemas/ExtractedEvidenceAttribute/properties/key": [
+    "facts",
+    "identifier_schemes"
+  ],
+  "/components/schemas/ExtractedEvidenceEntity/properties/entity_subtype": [
+    "subtypes"
+  ],
+  "/components/schemas/ExtractedEvidenceRelationship/properties/relationship_type": [
+    "relationship_types"
+  ]
+}

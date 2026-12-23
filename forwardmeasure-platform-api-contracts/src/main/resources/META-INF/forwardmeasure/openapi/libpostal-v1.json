@@ -1,0 +1,131 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ForwardMeasure Platform Geocoding: libpostal",
+    "version": "1.0.0",
+    "description": "libpostal's HTTP server, the platform's address parser, as the platform's callers use it (address parsing and expansion: /parse and /expand). It publishes no OpenAPI document; this one describes exactly the operations and fields the platform uses, written from its documentation and from the source of the versions the platform's libpostal image runs (helm-charts charts/geocoding-helm-chart/images/libpostal).\n\nlibpostal's HTTP server is whosonfirst/go-whosonfirst-libpostal at commit 2113ee5c78f98374b3b4cd7a5ecb2150a3b6fd2c (wof-libpostal-server, README \"GET /parse\"), over openvenues/libpostal at commit 25099c506612b34b23b1bfe286ca6321fcf06f35, the commits the libpostal image's Dockerfile pins. Its /parse and /expand (http/parser.go, http/expand.go, http/common.go) each take one address and answer a JSON array: /parse the parsed components, /expand the address's normalized forms (README \"GET /expand\"). Both refuse a missing or empty address with 400 and a plain-text error code.\n\nIn-cluster only (the geocoding release's geocoding-libpostal service, namespace geocoding): a caller is given the service's base URL by its deployment, so the document names no server.",
+    "license": {
+      "name": "Apache License, Version 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    }
+  },
+  "tags": [
+    {
+      "name": "Libpostal",
+      "description": "go-whosonfirst-libpostal's wof-libpostal-server, the geocoding release's geocoding-libpostal service."
+    }
+  ],
+  "paths": {
+    "/parse": {
+      "get": {
+        "tags": [
+          "Libpostal"
+        ],
+        "operationId": "parse",
+        "summary": "An address parsed into its components.",
+        "description": "libpostal's parse of one address, as an array of labelled components in the order the address gives them. The server only accepts GET (405 otherwise).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The address's components.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LibpostalComponent"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/LibpostalRefusal"
+          }
+        }
+      }
+    },
+    "/expand": {
+      "get": {
+        "tags": [
+          "Libpostal"
+        ],
+        "operationId": "expand",
+        "summary": "An address's normalized forms, for geocoder queries.",
+        "description": "libpostal's expansion of one address into the normalized forms it may be written in (abbreviations expanded, case and punctuation normalized), most likely first. The server only accepts GET (405 otherwise).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Address"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The address's normalized forms.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/LibpostalRefusal"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Address": {
+        "name": "address",
+        "in": "query",
+        "required": true,
+        "description": "The address. Surrounding spaces are trimmed; empty is refused.",
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "responses": {
+      "LibpostalRefusal": {
+        "description": "The address is missing or empty (E_INSUFFICIENT_QUERY), empty once sanitized (E_INVALID_QUERY), or not valid UTF-8, as plain text written by Go's http.Error.",
+        "content": {
+          "text/plain": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "LibpostalComponent": {
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The component's label in libpostal's address parser: house, category, near, house_number, road, unit, level, staircase, entrance, po_box, postcode, suburb, city_district, city, island, state_district, state, country_region, country or world_region."
+          },
+          "value": {
+            "type": "string",
+            "description": "The component as libpostal normalizes it (lower case)."
+          }
+        }
+      }
+    }
+  }
+}

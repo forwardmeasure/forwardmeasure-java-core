@@ -1,0 +1,16 @@
+{
+  "searxng.openapi.yaml": {
+    "author": "ForwardMeasure",
+    "description": "Form POST for one page with an explicit engine selection and engine-level errors.",
+    "source_url": "https://docs.searxng.org/dev/search_api.html",
+    "retrieved": "2026-12-21",
+    "sha256": "5cf4dc704781f2469c41da9fafacb6837071bf0bd1f495503fa5a67c04870d4f"
+  },
+  "new-york-names.openapi.yaml": {
+    "author": "ForwardMeasure",
+    "description": "Dataset revision and ordered name history for one New York DOS registration.",
+    "source_url": "https://dev.socrata.com/foundry/data.ny.gov/ekwr-p59j",
+    "retrieved": "2026-12-21",
+    "sha256": "96aeedbcc57a1c93183538b0b7c411e07b3b646d43aa702d28e080b422b34c34"
+  }
+}

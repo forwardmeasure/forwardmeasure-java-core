@@ -1,0 +1,303 @@
+{
+  "settings": {
+    "name_search_similarity": {
+      "label": "Name Search Similarity",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        },
+        "minimum_exclusive": true
+      }
+    },
+    "match_threshold": {
+      "label": "Match Threshold",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      },
+      "description": "The score a match needs."
+    },
+    "name_algorithm_weights.jaro_winkler": {
+      "label": "Jaro-Winkler",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "name_algorithm_weights.levenshtein": {
+      "label": "Levenshtein",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "name_algorithm_weights.double_metaphone": {
+      "label": "Double Metaphone",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "name_algorithm_weights.token_sort_ratio": {
+      "label": "Token Sort",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "name_algorithm_weights.token_set_ratio": {
+      "label": "Token Set",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "name_algorithm_weights.fuzzy_score": {
+      "label": "Fuzzy Score",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      }
+    },
+    "very_similar_name_minimum": {
+      "label": "Name Alone",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      },
+      "description": "The name score that matches with no other evidence.",
+      "scopes": [
+        "search"
+      ]
+    },
+    "name_with_date_minimum": {
+      "label": "Name With Date",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      },
+      "description": "The name score needed when the date agrees.",
+      "scopes": [
+        "search"
+      ]
+    },
+    "name_with_identifier_minimum": {
+      "label": "Name With Identifier",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      },
+      "description": "The name score needed when an identifier agrees.",
+      "scopes": [
+        "search"
+      ]
+    },
+    "name_with_geography_minimum": {
+      "label": "Name With Country or Shared Words",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      },
+      "description": "The name score needed when the country agrees, or the names share words.",
+      "scopes": [
+        "search"
+      ]
+    },
+    "single_name_minimum": {
+      "label": "One Name Contained",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        }
+      },
+      "description": "The name score needed when one distinctive name is inside the other.",
+      "scopes": [
+        "search"
+      ]
+    },
+    "create_threshold": {
+      "label": "Create Threshold",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        },
+        "minimum_exclusive": true
+      },
+      "description": "The score above which a look-alike stops a new entity being created.",
+      "scopes": [
+        "resolution"
+      ]
+    },
+    "margin": {
+      "label": "Margin",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        },
+        "minimum_exclusive": true
+      },
+      "description": "How far the best entity must be ahead of the next one.",
+      "scopes": [
+        "resolution"
+      ]
+    },
+    "distinct_alternative_minimum": {
+      "label": "Clearly Different",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        },
+        "minimum_exclusive": true
+      },
+      "description": "How clearly each look-alike must be shown to be different before creating an entity.",
+      "scopes": [
+        "resolution"
+      ]
+    },
+    "coverage_minimum": {
+      "label": "Evidence Coverage",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        },
+        "minimum_exclusive": true
+      },
+      "description": "How much of the possible evidence must be present to decide.",
+      "scopes": [
+        "resolution"
+      ]
+    },
+    "non_name_minimum": {
+      "label": "Support Beyond the Name",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        },
+        "minimum_exclusive": true
+      },
+      "description": "How much support must come from something other than the name.",
+      "scopes": [
+        "resolution"
+      ]
+    },
+    "name_part_minimum": {
+      "label": "Name Part Agreement",
+      "range": {
+        "minimum": {
+          "value_type": "decimal",
+          "value_decimal": 0
+        },
+        "maximum": {
+          "value_type": "decimal",
+          "value_decimal": 1
+        },
+        "minimum_exclusive": true
+      },
+      "description": "How similar each part of a person's name must be to its counterpart. Below this, the names disagree and the pair goes to review.",
+      "scopes": [
+        "resolution"
+      ]
+    }
+  }
+}

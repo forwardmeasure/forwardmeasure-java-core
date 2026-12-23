@@ -1,0 +1,86 @@
+# Copyright (c) 2026 ForwardMeasure, Inc. All rights reserved.
+#
+# This file is part of ForwardMeasure Platform and is
+# proprietary and confidential. Unauthorized copying, modification,
+# distribution or use of this file, via any medium, is strictly
+# prohibited without the prior written permission of
+# ForwardMeasure, Inc.
+
+# https://dev.socrata.com/foundry/data.ny.gov/ekwr-p59j
+openapi: 3.0.3
+info:
+  title: New York DOS company name history (ForwardMeasure client subset)
+  version: 1.0.0
+  description: Metadata and ordered name filings for one DOS registration.
+servers:
+  - url: https://data.ny.gov
+paths:
+  /api/views/{dataset}:
+    get:
+      operationId: datasetMetadata
+      tags: [NewYorkNames]
+      parameters:
+        - $ref: '#/components/parameters/Dataset'
+      responses:
+        '200':
+          description: Dataset modification time.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DatasetMetadata'}
+        default:
+          description: Unavailable or rejected metadata lookup.
+  /resource/{dataset}.json:
+    get:
+      operationId: nameFilings
+      tags: [NewYorkNames]
+      parameters:
+        - $ref: '#/components/parameters/Dataset'
+        - name: corpid_num
+          in: query
+          required: true
+          schema: {type: string, pattern: '^[0-9]+$'}
+        - name: $order
+          in: query
+          required: true
+          schema: {type: string}
+        - name: $offset
+          in: query
+          required: true
+          schema: {type: integer, format: int64, minimum: 0}
+        - name: $limit
+          in: query
+          required: true
+          schema: {type: integer, format: int32, minimum: 1}
+      responses:
+        '200':
+          description: A page of filings in the selected order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/NameFiling'}
+        default:
+          description: Unavailable or rejected name lookup.
+components:
+  parameters:
+    Dataset:
+      name: dataset
+      in: path
+      required: true
+      schema: {type: string, pattern: '^[a-z0-9]{4}-[a-z0-9]{4}$'}
+  schemas:
+    DatasetMetadata:
+      type: object
+      required: [rowsUpdatedAt]
+      properties:
+        rowsUpdatedAt: {type: integer, format: int64, minimum: 1}
+    NameFiling:
+      type: object
+      required: [corpid_num, film_num, date_filed, name_type, name_status, corp_name]
+      properties:
+        corpid_num: {type: string}
+        film_num: {type: string}
+        date_filed: {type: string, description: Local filing timestamp without an offset.}
+        name_type: {type: string}
+        name_status: {type: string}
+        corp_name: {type: string}

@@ -1,0 +1,73 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ForwardMeasure Step Content",
+    "version": "1.0.0",
+    "license": {
+      "name": "Apache License, Version 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    }
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "uri",
+          "media_type",
+          "length",
+          "sha256"
+        ],
+        "description": "Byte-preserving step content. The owner and authorization come from the enclosing operation. The URI must never be logged.",
+        "properties": {
+          "uri": {
+            "type": "string",
+            "pattern": "^(?:data:(?:[A-Za-z0-9._~!$'()*+-]|%[0-9A-F]{2})+/(?:[A-Za-z0-9._~!$'()*+-]|%[0-9A-F]{2})+(?:;(?:[A-Za-z0-9._~!$'()*+-]|%[0-9A-F]{2})+=(?:[A-Za-z0-9._~!$'()*+-]|%[0-9A-F]{2})*)*;base64,[A-Za-z0-9+/]*={0,2}|fwm-object://[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/sha256/[0-9a-f]{64})$",
+            "maxLength": 1048576,
+            "x-sensitive": true
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "length": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "PayloadIdentity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "media_type",
+          "length",
+          "sha256"
+        ],
+        "description": "Which bytes a record means, without access to them: a Payload's media type, length and SHA-256. Execution inputs and outputs, events and logs name content by its identity; only a Payload grants access.",
+        "properties": {
+          "media_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "length": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

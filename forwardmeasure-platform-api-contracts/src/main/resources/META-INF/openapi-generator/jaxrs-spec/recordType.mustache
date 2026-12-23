@@ -1,0 +1,9 @@
+{{! Licensed to the Apache Software Foundation (ASF) under one or more contributor license
+    agreements. See the NOTICE file distributed with this work for additional information
+    regarding copyright ownership. The ASF licenses this file to You under the Apache License,
+    Version 2.0 (the "License"); you may not use this file except in compliance with the
+    License. You may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software distributed under the
+    License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+    either express or implied. See the License for the specific language governing permissions
+    and limitations under the License. }}{{#vendorExtensions.x-java-type}}{{{.}}}{{/vendorExtensions.x-java-type}}{{^vendorExtensions.x-java-type}}{{#required}}{{#isNullable}}{{#vendorExtensions.x-java-enum}}{{{.}}}{{/vendorExtensions.x-java-enum}}{{^vendorExtensions.x-java-enum}}{{{datatypeWithEnum}}}{{/vendorExtensions.x-java-enum}}{{/isNullable}}{{^isNullable}}{{#isBoolean}}boolean{{/isBoolean}}{{#isDouble}}double{{/isDouble}}{{#isFloat}}float{{/isFloat}}{{#isInteger}}int{{/isInteger}}{{#isLong}}long{{/isLong}}{{^isBoolean}}{{^isDouble}}{{^isFloat}}{{^isInteger}}{{^isLong}}{{#vendorExtensions.x-java-enum}}{{{.}}}{{/vendorExtensions.x-java-enum}}{{^vendorExtensions.x-java-enum}}{{{datatypeWithEnum}}}{{/vendorExtensions.x-java-enum}}{{/isLong}}{{/isInteger}}{{/isFloat}}{{/isDouble}}{{/isBoolean}}{{/isNullable}}{{/required}}{{^required}}{{#vendorExtensions.x-java-enum}}{{{.}}}{{/vendorExtensions.x-java-enum}}{{^vendorExtensions.x-java-enum}}{{{datatypeWithEnum}}}{{/vendorExtensions.x-java-enum}}{{/required}}{{/vendorExtensions.x-java-type}}

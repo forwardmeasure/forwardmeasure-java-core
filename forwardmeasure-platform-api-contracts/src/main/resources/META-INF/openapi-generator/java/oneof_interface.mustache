@@ -1,0 +1,38 @@
+{{!
+    Copyright (c) 2026 ForwardMeasure, Inc. All rights reserved.
+
+    This file is part of the ForwardMeasure Platform and is
+    proprietary and confidential. Unauthorized copying, modification,
+    distribution or use of this file, via any medium, is strictly
+    prohibited without the prior written permission of
+    ForwardMeasure, Inc.
+}}
+{{! The java generator 7.25.0's oneof_interface with one change: the interface declares
+    toUrlQueryString(String) (every variant is a generated model that has it, and containing
+    models call it) instead of the discriminator getter - each variant types its discriminator as
+    its own single-value enum, which cannot implement a String getter. Jackson and Micronaut Serde
+    resolve the subtype from @JsonTypeInfo/@JsonSubTypes, never from that getter.
+    Second change: the discriminator is EXISTING_PROPERTY (the stock typeInfoAnnotation uses
+    PROPERTY plus @JsonIgnoreProperties on it). With PROPERTY, Jackson writes the type id only when
+    the declared type is this interface, so a variant serialised as a plain Object (inside a
+    Map<String, Object>, as the ingestion mapper does) lost its discriminator entirely. Every variant
+    carries its discriminator as a defaulted single-value enum field, written like any property. }}
+{{>additionalOneOfTypeAnnotations}}{{>generatedAnnotation}}{{#discriminator}}
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "{{{propertyBaseName}}}", visible = true)
+{{#mappedModels}}
+{{#-first}}
+@JsonSubTypes({
+{{/-first}}
+  @JsonSubTypes.Type(value = {{modelName}}.class, name = "{{^vendorExtensions.x-discriminator-value}}{{mappingName}}{{/vendorExtensions.x-discriminator-value}}{{#vendorExtensions.x-discriminator-value}}{{{vendorExtensions.x-discriminator-value}}}{{/vendorExtensions.x-discriminator-value}}"),
+{{#-last}}
+})
+{{/-last}}
+{{/mappedModels}}
+{{/discriminator}}{{>deductionAnnotation}}{{>xmlAnnotation}}
+{{#vendorExtensions.x-class-extra-annotation}}
+{{{.}}}
+{{/vendorExtensions.x-class-extra-annotation}}
+public {{>sealed}}interface {{classname}} {{#vendorExtensions.x-implements}}{{#-first}}extends {{{.}}}{{/-first}}{{^-first}}, {{{.}}}{{/-first}}{{#-last}} {{/-last}}{{/vendorExtensions.x-implements}}{{>permits}}{
+    /** Every variant is a generated model, which renders itself as URL query parameters. */
+    String toUrlQueryString(String prefix);
+}

@@ -1,0 +1,177 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ForwardMeasure Shared API Problems",
+    "version": "1.0.0",
+    "license": {
+      "name": "Apache License, Version 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    }
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^urn:forwardmeasure:[a-z0-9]+(-[a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Which error this is, for a program to act on: one of PlatformProblemType, or one of the answering product's own problem types (urn:forwardmeasure:<product>:<error>). Callers decide on type, and on each violation's code - never on title, detail or message, which are for people."
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instance": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri-reference"
+          },
+          "correlation_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "violations": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            },
+            "default": []
+          }
+        }
+      },
+      "Violation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Why the value at field was refused, for a program to act on: one of PlatformViolationCode, or one of the answering product's own violation codes. message says the same for people."
+          },
+          "message": {
+            "type": "string"
+          },
+          "rejected_value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PlatformProblemType": {
+        "type": "string",
+        "description": "The error types every ForwardMeasure service shares. A conflict or an unprocessable request always means something particular to a product, so a product names its own (urn:forwardmeasure:<product>:<error>); there is no shared one. sandbox-write-refused is an AgentOS sandbox run's request to change or read anything but its own sandbox data, refused by whichever agent receives it. unclassified-client-error and unclassified-server-error are only for a status the HTTP runtime raised that no other type names; the service logs each one so it can be classified.",
+        "enum": [
+          "urn:forwardmeasure:platform:bad-request",
+          "urn:forwardmeasure:platform:invalid-cursor",
+          "urn:forwardmeasure:platform:authentication-required",
+          "urn:forwardmeasure:platform:access-denied",
+          "urn:forwardmeasure:platform:actor-not-provisioned",
+          "urn:forwardmeasure:platform:sandbox-write-refused",
+          "urn:forwardmeasure:platform:not-found",
+          "urn:forwardmeasure:platform:method-not-allowed",
+          "urn:forwardmeasure:platform:not-acceptable",
+          "urn:forwardmeasure:platform:request-timeout",
+          "urn:forwardmeasure:platform:payload-too-large",
+          "urn:forwardmeasure:platform:unsupported-media-type",
+          "urn:forwardmeasure:platform:range-not-satisfiable",
+          "urn:forwardmeasure:platform:too-many-requests",
+          "urn:forwardmeasure:platform:unclassified-client-error",
+          "urn:forwardmeasure:platform:internal-error",
+          "urn:forwardmeasure:platform:not-implemented",
+          "urn:forwardmeasure:platform:bad-gateway",
+          "urn:forwardmeasure:platform:service-unavailable",
+          "urn:forwardmeasure:platform:authorization-unavailable",
+          "urn:forwardmeasure:platform:gateway-timeout",
+          "urn:forwardmeasure:platform:unclassified-server-error"
+        ],
+        "x-enum-varnames": [
+          "BAD_REQUEST",
+          "INVALID_CURSOR",
+          "AUTHENTICATION_REQUIRED",
+          "ACCESS_DENIED",
+          "ACTOR_NOT_PROVISIONED",
+          "SANDBOX_WRITE_REFUSED",
+          "NOT_FOUND",
+          "METHOD_NOT_ALLOWED",
+          "NOT_ACCEPTABLE",
+          "REQUEST_TIMEOUT",
+          "PAYLOAD_TOO_LARGE",
+          "UNSUPPORTED_MEDIA_TYPE",
+          "RANGE_NOT_SATISFIABLE",
+          "TOO_MANY_REQUESTS",
+          "UNCLASSIFIED_CLIENT_ERROR",
+          "INTERNAL_ERROR",
+          "NOT_IMPLEMENTED",
+          "BAD_GATEWAY",
+          "SERVICE_UNAVAILABLE",
+          "AUTHORIZATION_UNAVAILABLE",
+          "GATEWAY_TIMEOUT",
+          "UNCLASSIFIED_SERVER_ERROR"
+        ]
+      },
+      "PlatformViolationCode": {
+        "type": "string",
+        "description": "The violation codes of the request contract every ForwardMeasure service checks the same way: a value that is absent, not JSON, of the wrong type, unknown, or outside its schema's constraints.",
+        "enum": [
+          "required",
+          "not_json",
+          "wrong_type",
+          "unknown_field",
+          "invalid_value",
+          "pattern_mismatch",
+          "size_out_of_range",
+          "value_out_of_range",
+          "invalid_cursor"
+        ],
+        "x-enum-varnames": [
+          "REQUIRED",
+          "NOT_JSON",
+          "WRONG_TYPE",
+          "UNKNOWN_FIELD",
+          "INVALID_VALUE",
+          "PATTERN_MISMATCH",
+          "SIZE_OUT_OF_RANGE",
+          "VALUE_OUT_OF_RANGE",
+          "INVALID_CURSOR"
+        ]
+      }
+    }
+  }
+}

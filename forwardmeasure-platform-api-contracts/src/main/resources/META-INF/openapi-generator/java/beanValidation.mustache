@@ -1,0 +1,44 @@
+{{!
+    Copyright (c) 2026 ForwardMeasure, Inc. All rights reserved.
+
+    This file is part of the ForwardMeasure Platform and is
+    proprietary and confidential. Unauthorized copying, modification,
+    distribution or use of this file, via any medium, is strictly
+    prohibited without the prior written permission of
+    ForwardMeasure, Inc.
+}}
+{{! Overrides the java generator 7.25.0's beanValidation (same rule as forwardmeasure-openworkflow's
+    jaxrs-spec override): @Valid only where a generated model sits. A collection cascades through
+    its element type (List<@Valid X>, rendered by the generator itself), never through a
+    container-level @Valid - Micronaut validation rejects that outright ("Cannot validate
+    java.util.List") and Hibernate Validator deprecates it (HV000271). Dates, UUIDs, strings,
+    enums and free-form values have no constraints of their own and no introspection. }}
+{{#required}}
+{{^isReadOnly}}
+{{^isNullable}}
+  @NotNull
+{{/isNullable}}
+{{/isReadOnly}}
+{{/required}}
+{{^isContainer}}
+{{^isPrimitiveType}}
+{{^isDate}}
+{{^isDateTime}}
+{{^isString}}
+{{^isUuid}}
+{{^isFile}}
+{{^isEnumOrRef}}
+{{^isAnyType}}
+{{^isFreeFormObject}}
+  @Valid
+{{/isFreeFormObject}}
+{{/isAnyType}}
+{{/isEnumOrRef}}
+{{/isFile}}
+{{/isUuid}}
+{{/isString}}
+{{/isDateTime}}
+{{/isDate}}
+{{/isPrimitiveType}}
+{{/isContainer}}
+{{>beanValidationCore}}

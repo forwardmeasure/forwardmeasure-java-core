@@ -1,0 +1,90 @@
+{{! Licensed to the Apache Software Foundation (ASF) under one or more contributor license
+    agreements. See the NOTICE file distributed with this work for additional information
+    regarding copyright ownership. The ASF licenses this file to You under the Apache License,
+    Version 2.0 (the "License"); you may not use this file except in compliance with the
+    License. You may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software distributed under the
+    License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+    either express or implied. See the License for the specific language governing permissions
+    and limitations under the License. }}{{! The model as an immutable, serializable Java record: what a generation that sets modelsAsRecords gets instead of the mutable class. A required value that cannot be null is a Java primitive where it has one. The record's components are the schema's properties in the schema's order, which is the order they are written in. Vendor extensions, all optional:
+      x-java-type on a property: its Java type, for a JDK type the specification cannot name (java.time.Duration, written as seconds);
+      x-java-values on a schema: a list of member (a component) and by (a static method that gets the value read and returns the one kept); not on the property, where the generator drops it from a nullable reference;
+      x-java-reads on a schema: a list of member, its Java type and by (a static method that gets the value held and returns the one its accessor hands out, such as a copy of a mutable tree); or, in place of by, an annotation for the accessor, for a nullable reference, from whose property the generator drops x-field-extra-annotation; or, in place of by, an annotation for the accessor, for a nullable reference, from whose property the generator drops x-field-extra-annotation;
+      x-java-text on a schema: the method of its behaviour that gives its toString;
+      x-java-check on a schema: a static method that gets every component, in order, and throws when together they are not a valid value;
+      x-java-behaviour on a schema: an interface that adds behaviour over the components, never new members;
+      x-java-omit on a property that is not the last: no component, because the record's sealed interface writes and reads it (the discriminator);
+      x-java-class-annotation on a schema and x-java-field-annotation on a property: an annotation only the record carries, where the same schema is also generated as a mutable class that must stay as it is; an enum's x-java-behaviour is likewise the record generation's alone;
+      x-java-enum on a property that lists its values: the name of the enum nested in the record for it (see recordEnum);
+      a collection with a default (default: [] or {}) is never null (a member with x-java-type is kept by its x-java-values instead). }}
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+
+{{#description}}/**
+ * {{.}}
+ **/
+{{/description}}
+{{>generatedAnnotation}}{{>additionalModelTypeAnnotations}}
+{{#vendorExtensions.x-class-extra-annotation}}
+{{{.}}}
+{{/vendorExtensions.x-class-extra-annotation}}
+{{#vendorExtensions.x-java-class-annotation}}
+{{{.}}}
+{{/vendorExtensions.x-java-class-annotation}}
+public record {{classname}}(
+{{#vars}}{{^vendorExtensions.x-java-omit}}
+    {{#vendorExtensions.x-field-extra-annotation}}{{{.}}} {{/vendorExtensions.x-field-extra-annotation}}{{#vendorExtensions.x-java-field-annotation}}{{{.}}} {{/vendorExtensions.x-java-field-annotation}}@JsonProperty(value = "{{baseName}}"{{#required}}{{^isNullable}}, required = true{{/isNullable}}{{/required}}) {{>recordType}} {{name}}{{^-last}},{{/-last}}
+{{/vendorExtensions.x-java-omit}}{{/vars}}
+) implements java.io.Serializable{{#vendorExtensions.x-java-behaviour}}, {{{.}}}{{/vendorExtensions.x-java-behaviour}} {
+
+  public {{classname}} {
+{{#vars}}
+{{#isContainer}}
+{{^vendorExtensions.x-java-type}}
+{{#defaultValue}}
+    {{name}} = {{#isMap}}java.util.Collections.unmodifiableMap({{name}} == null ? new java.util.LinkedHashMap<>() : new java.util.LinkedHashMap<>({{name}})){{/isMap}}{{^isMap}}{{#uniqueItems}}java.util.Collections.unmodifiableSet({{name}} == null ? new java.util.LinkedHashSet<>() : new java.util.LinkedHashSet<>({{name}})){{/uniqueItems}}{{^uniqueItems}}{{name}} == null ? java.util.List.of() : java.util.List.copyOf({{name}}){{/uniqueItems}}{{/isMap}};
+{{/defaultValue}}
+{{/vendorExtensions.x-java-type}}
+{{/isContainer}}
+{{/vars}}
+{{#vendorExtensions.x-java-values}}
+    {{member}} = {{{by}}}({{member}});
+{{/vendorExtensions.x-java-values}}
+{{#vendorExtensions.x-java-check}}
+    {{{.}}}({{#vars}}{{^vendorExtensions.x-java-omit}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.x-java-omit}}{{/vars}});
+{{/vendorExtensions.x-java-check}}
+  }
+{{#vendorExtensions.x-java-reads}}
+
+{{#annotation}}  {{{annotation}}}
+{{/annotation}}
+  @Override
+  public {{{type}}} {{member}}() {
+    return {{#by}}{{{by}}}({{member}}){{/by}}{{^by}}{{member}}{{/by}};
+  }
+{{/vendorExtensions.x-java-reads}}
+{{#vendorExtensions.x-java-text}}
+
+  @Override
+  public String toString() {
+    return {{{.}}}();
+  }
+{{/vendorExtensions.x-java-text}}
+{{#vars}}
+{{#isEnum}}
+{{^vendorExtensions.x-java-type}}
+{{^isContainer}}
+
+{{>recordEnum}}
+{{/isContainer}}
+{{#isContainer}}
+{{#mostInnerItems}}
+
+{{>enumClass}}
+{{/mostInnerItems}}
+{{/isContainer}}
+{{/vendorExtensions.x-java-type}}
+{{/isEnum}}
+{{/vars}}
+}

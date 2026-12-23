@@ -1,0 +1,324 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ForwardMeasure Shared Matching Settings",
+    "version": "2.0.0",
+    "license": {
+      "name": "Apache License, Version 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    }
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "MatchingSettings": {
+        "title": "Matching",
+        "type": "object",
+        "description": "How names, dates, places, and identifiers are compared, and how strong a match must be.",
+        "additionalProperties": false,
+        "properties": {
+          "name_search_similarity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "match_threshold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name_algorithm_weights": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchingNameAlgorithmWeights"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_weights": {
+            "type": "object",
+            "description": "How much each kind of evidence counts, per entity profile: a kind (person) or a kind and subtype (physical_asset/aircraft) of the entity profile catalogue. A profile not listed keeps its standard weights.",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(/[a-z][a-z0-9_]*)?$"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MatchingEvidenceWeights"
+            },
+            "default": {}
+          },
+          "very_similar_name_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name_with_date_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name_with_identifier_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name_with_geography_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "single_name_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "create_threshold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distinct_alternative_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "non_name_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name_part_minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MatchingNameAlgorithmWeights": {
+        "title": "MatchingNameAlgorithmWeights",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "How much each name algorithm counts towards the name score. An absent field keeps the standard weight.",
+        "properties": {
+          "jaro_winkler": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "levenshtein": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "double_metaphone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "token_sort_ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "token_set_ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuzzy_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MatchingEvidenceWeights": {
+        "title": "MatchingEvidenceWeights",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "How much each kind of evidence counts. An absent field keeps the standard weight.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "geography": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identifier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attribute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DecimalValue": {
+        "title": "DecimalValue",
+        "type": "object",
+        "required": [
+          "value_type",
+          "value_decimal"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "value_type": {
+            "type": "string",
+            "enum": [
+              "decimal"
+            ],
+            "default": "decimal"
+          },
+          "value_decimal": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      }
+    }
+  }
+}

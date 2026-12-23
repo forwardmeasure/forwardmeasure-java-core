@@ -1,0 +1,10 @@
+{
+  "gleif-lei-records.openapi.yaml": {
+    "author": "ForwardMeasure",
+    "description": "GET /lei-records, the subset of the GLEIF JSON:API used to find candidates by name or LEI. Written from the API documentation and checked against public responses.",
+    "source_url": "https://api.gleif.org/docs",
+    "documentation": "https://www.gleif.org/en/lei-data/gleif-api/",
+    "retrieved": "2026-12-20",
+    "sha256": "8f0d42400c48f4489345d86ff69783ececa6a0e4953b703e0ef8d7ced9009099"
+  }
+}

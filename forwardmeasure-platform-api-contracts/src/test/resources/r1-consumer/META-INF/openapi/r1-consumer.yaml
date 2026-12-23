@@ -1,0 +1,101 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more contributor license
+# agreements. See the NOTICE file distributed with this work for additional information regarding
+# copyright ownership. The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with the License. You may obtain a
+# copy of the License at https://www.apache.org/licenses/LICENSE-2.0 Unless required by applicable
+# law or agreed to in writing, software distributed under the License is distributed on an "AS IS"
+# BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License
+# for the specific language governing permissions and limitations under the License.
+#
+# A throwaway product document (risk R1 of the entity profile catalogue design). It sits where a
+# product's own spec jar unpacks (META-INF/openapi/), next to the platform jar's
+# META-INF/forwardmeasure/openapi/, and refers to the platform's shared schemas by external $ref:
+# each platform schema it uses is a component of the same name holding only that $ref, and the
+# document refers to it locally. The Java generator must map every platform schema it reaches to
+# the platform's class and generate none of its own. Its operations take an import-mapped schema
+# as a query and as a path parameter and return one, so a generated TypeScript API file must import
+# them from the platform package as well. ConsumerAssertion is a oneOf of two platform schemas, so a
+# generated TypeScript oneOf model must import its members from the platform too. The Java R1
+# generation leaves it out (modelsToGenerate): openapi-generator 7.26.0's Java oneOf template names
+# a getter after a schema-mapped member's qualified class name, which does not compile.
+openapi: 3.1.0
+info:
+  title: R1 External Reference Consumer
+  version: 1.0.0
+paths:
+  /evidence:
+    get:
+      tags: [evidence]
+      operationId: listEvidence
+      summary: The evidence of every entity of one kind.
+      parameters:
+        - name: entity_kind
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/EntityKind'
+      responses:
+        '200':
+          description: The evidence.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsumerEvidence'
+  /evidence/{entity_kind}/identifiers:
+    get:
+      tags: [evidence]
+      operationId: listQualifiedIdentifiers
+      summary: The qualified identifiers of every entity of one kind.
+      parameters:
+        - name: entity_kind
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/EntityKind'
+      responses:
+        '200':
+          description: The qualified identifiers.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QualifiedIdentifier'
+components:
+  schemas:
+    EntityKind:
+      $ref: '../forwardmeasure/openapi/entity-kind-v1.json#/components/schemas/EntityKind'
+    IdentifierAssertion:
+      $ref: '../forwardmeasure/openapi/entity-profile-catalogue-v1.json#/components/schemas/IdentifierAssertion'
+    FactAssertion:
+      $ref: '../forwardmeasure/openapi/entity-profile-catalogue-v1.json#/components/schemas/FactAssertion'
+    QualifiedIdentifier:
+      $ref: '../forwardmeasure/openapi/entity-profile-catalogue-v1.json#/components/schemas/QualifiedIdentifier'
+    ConsumerEvidence:
+      type: object
+      additionalProperties: false
+      required: [entity_kind, identifiers, facts]
+      properties:
+        entity_kind:
+          $ref: '#/components/schemas/EntityKind'
+        entity_subtype:
+          type: [string, 'null']
+        identifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentifierAssertion'
+        facts:
+          type: array
+          items:
+            $ref: '#/components/schemas/FactAssertion'
+        qualified:
+          $ref: '#/components/schemas/QualifiedIdentifier'
+        note:
+          type: string
+    ConsumerAssertion:
+      description: An assertion of either form, a oneOf whose members are both platform schemas.
+      oneOf:
+        - $ref: '#/components/schemas/IdentifierAssertion'
+        - $ref: '#/components/schemas/FactAssertion'

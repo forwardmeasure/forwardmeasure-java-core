@@ -1,0 +1,28 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# Corrections to OpenAI's own document (openai-openapi.yaml, kept unchanged as the source), where
+# OpenAI's API sends what its document says it never sends. OpenApiOperationExtract applies each to
+# the extracted createChatCompletion contract, and only while OpenAI's node is still exactly
+# `replaces`: when OpenAI changes that node (fixing it, or otherwise), the build fails until the
+# correction is revised or removed. A correction cites what the API sent; it never loosens what the
+# platform's own workflows read.
+- pointer: /components/schemas/CreateChatCompletionResponse/properties/system_fingerprint/type
+  replaces: string
+  with: [string, "null"]
+  evidence: >-
+    gpt-6.2-astra answered the install's prompt trials (8 December 2026) with "system_fingerprint":
+    null, and OpenWorkflow refused the reply ("/system_fingerprint: null found, string expected").
+    OpenAI's document marks the field deprecated but still types it a string (checked against
+    openai/openai-openapi manual_spec the same day).

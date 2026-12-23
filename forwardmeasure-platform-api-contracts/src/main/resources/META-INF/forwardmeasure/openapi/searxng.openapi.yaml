@@ -1,0 +1,70 @@
+# Copyright (c) 2026 ForwardMeasure, Inc. All rights reserved.
+#
+# This file is part of ForwardMeasure Platform and is
+# proprietary and confidential. Unauthorized copying, modification,
+# distribution or use of this file, via any medium, is strictly
+# prohibited without the prior written permission of
+# ForwardMeasure, Inc.
+
+# https://docs.searxng.org/dev/search_api.html
+openapi: 3.0.3
+info:
+  title: SearXNG search (ForwardMeasure client subset)
+  version: 1.0.0
+  description: One page from the configured private search service. The caller supplies its origin.
+paths:
+  /search:
+    post:
+      operationId: search
+      tags: [Searxng]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [q, engines, pageno, format]
+              properties:
+                q: {type: string, minLength: 1}
+                engines:
+                  type: string
+                  minLength: 1
+                  description: Comma-separated selection of explicitly approved engines.
+                pageno: {type: integer, format: int32, minimum: 1}
+                format: {type: string, pattern: '^json$'}
+      responses:
+        '200':
+          description: Engine failures may accompany usable results.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SearchPage'}
+        default:
+          description: Unavailable or rejected search.
+components:
+  schemas:
+    SearchPage:
+      type: object
+      required: [query, results, unresponsive_engines]
+      properties:
+        query: {type: string}
+        results:
+          type: array
+          items: {$ref: '#/components/schemas/SearchHit'}
+        unresponsive_engines:
+          type: array
+          items:
+            type: array
+            minItems: 1
+            description: The first field is the engine identifier.
+            items: {type: string, nullable: true}
+    SearchHit:
+      type: object
+      required: [engine, engines]
+      properties:
+        url: {type: string}
+        title: {type: string}
+        engine: {type: string}
+        engines:
+          type: array
+          items: {type: string}
+        publishedDate: {type: string}

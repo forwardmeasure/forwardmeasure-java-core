@@ -1,0 +1,69 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ForwardMeasure LLM Profile",
+    "version": "1.0.0",
+    "description": "What a platform LLM profile (platform.llmProfiles) states about the requests made with it. ModelRequestParameters are the model-specific settings merged into every request body: each one a field here, so a profile, a release and a caller all hold the same typed value, and a parameter no field names is refused where the profile is read. ModelWireFormat, StructuredOutput and OnSchemaRefused are the API a profile speaks, how its requests ask for the reply's form, and what a refused reply schema does: one type each wherever a profile, a release or a workflow states them."
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "ModelRequestParameters": {
+        "title": "ModelRequestParameters",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The model-specific settings a profile merges into every request body, as the provider names them. The reply's cap is max_tokens, or max_completion_tokens for an OpenAI reasoning model, which refuses max_tokens; a profile states one of them. Never the model: the profile's modelId names it. An unset parameter is absent from the request body, never null.",
+        "properties": {
+          "max_tokens": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "minimum": 1,
+            "description": "The reply's cap in tokens (Anthropic Messages, and OpenAI-compatible servers)."
+          },
+          "max_completion_tokens": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "minimum": 1,
+            "description": "The reply's cap in tokens for an OpenAI reasoning model, which refuses max_tokens."
+          },
+          "temperature": {
+            "type": ["number", "null"],
+            "format": "double",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "Sampling temperature. Claude 4.7 and later accept none below 1."
+          }
+        }
+      },
+      "ModelWireFormat": {
+        "title": "ModelWireFormat",
+        "type": "string",
+        "description": "The API a profile's model speaks, and so the platform model contract a workflow calls for it: openai-chat-completions, any OpenAI-compatible chat/completions endpoint; anthropic-messages, Anthropic's Messages API.",
+        "enum": [
+          "openai-chat-completions",
+          "anthropic-messages"
+        ]
+      },
+      "StructuredOutput": {
+        "title": "StructuredOutput",
+        "type": "string",
+        "description": "How a request asks for the reply's form: schema, the reply schema as the API's own structured output; json, OpenAI-compatible JSON mode with the reply schema in the system prompt (anthropic-messages has none); prompt, the reply schema in the system prompt only.",
+        "enum": [
+          "schema",
+          "json",
+          "prompt"
+        ]
+      },
+      "OnSchemaRefused": {
+        "title": "OnSchemaRefused",
+        "type": "string",
+        "description": "With structured output schema, what a request does when the provider refuses the reply schema: fail, the request fails naming the provider's reason; json or prompt, it is asked again at that level (json only for openai-chat-completions). Absent with any other structured output.",
+        "enum": [
+          "fail",
+          "json",
+          "prompt"
+        ]
+      }
+    }
+  }
+}

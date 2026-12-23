@@ -1,0 +1,89 @@
+{{! Licensed to the Apache Software Foundation (ASF) under one or more contributor license
+    agreements. See the NOTICE file distributed with this work for additional information
+    regarding copyright ownership. The ASF licenses this file to You under the Apache License,
+    Version 2.0 (the "License"); you may not use this file except in compliance with the
+    License. You may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software distributed under the
+    License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+    either express or implied. See the License for the specific language governing permissions
+    and limitations under the License. }}
+{{! Overrides jaxrs-spec's stock api.mustache with one change: the class-level @Path is "/" when
+    the computed commonPath is empty, instead of @Path(""). Stock openapi-generator
+    (AbstractJavaJAXRSServerCodegen#applyCommonPath) legitimately produces an empty commonPath
+    whenever a real shared prefix would shadow another tag's routes - human-task-management's spec
+    has this shape inherently (HumanTasksApi's own GET-by-id path exactly equals
+    HumanTaskAdministrationApi's computed common prefix, and HumanTasksApi's own list path is a
+    prefix of HumanTaskReviewsApi's paths), so this isn't fixable by java-side class reorganization
+    alone - it's correct, conservative behavior on the generator's part.
+
+    Micronaut's JAX-RS bridge (JaxRsTypeElementVisitor) cannot distinguish "@Path explicitly set to
+    empty" from "no @Path at all" (both look like a present-but-blank annotation value), and
+    resolves the ambiguity by falling through to a URI-naming-strategy path that computes a literal
+    null - producing boot-time routes like "GET null/v1/human-tasks/{taskId}" that no real request
+    can ever match. The first fix tried here (omitting the @Path annotation entirely when
+    commonPath is empty) fixed that, but broke Spring/Jersey the opposite way: Jersey decides
+    whether a registered object is a root resource (vs. a provider it can't otherwise place) purely
+    by whether a class-level @Path annotation is PRESENT, even a blank one - with the annotation
+    omitted, Jersey logged "does not implement any provider interfaces... will be ignored" for
+    every one of these resources and silently dropped all their routes, confirmed the hard way
+    against a real HTTP round trip (every endpoint 404-ing inside Jersey's own routing, surfacing
+    as a 500 once caught by the generic exception mapper).
+
+    "/" is the value that satisfies both: non-blank, so Micronaut's ambiguity check never triggers,
+    and present, so Jersey still recognizes the class as a root resource. Confirmed empirically for
+    Micronaut (a class-level "/" combined with fully-absolute method paths routes correctly, no
+    doubled slash). Method-level @Path values are untouched either way (they stay fully absolute
+    whenever commonPath is empty). Mustache itself treats an empty string as truthy for a plain
+    commonPath section test, so the check below goes through commonPath's own isEmpty() via dotted
+    method-call resolution instead. }}
+package {{package}};
+
+{{#imports}}import {{import}};
+{{/imports}}
+
+import {{javaxPackage}}.ws.rs.*;
+import {{javaxPackage}}.ws.rs.core.Response;
+
+{{#useSwaggerAnnotations}}
+import io.swagger.annotations.*;
+{{/useSwaggerAnnotations}}
+{{#useSwaggerV3Annotations}}
+import io.swagger.v3.oas.annotations.*;
+import io.swagger.v3.oas.annotations.media.*;
+import io.swagger.v3.oas.annotations.responses.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
+{{/useSwaggerV3Annotations}}
+{{#supportAsync}}
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.CompletableFuture;
+{{/supportAsync}}
+
+import java.io.InputStream;
+import java.util.Map;
+import java.util.List;
+{{#useBeanValidation}}import {{javaxPackage}}.validation.constraints.*;
+import {{javaxPackage}}.validation.Valid;{{/useBeanValidation}}
+
+/**
+* Represents a collection of functions to interact with the API endpoints.
+*/
+{{^commonPath.isEmpty}}
+@Path("{{commonPath}}")
+{{/commonPath.isEmpty}}{{#commonPath.isEmpty}}
+@Path("/")
+{{/commonPath.isEmpty}}
+{{#useSwaggerAnnotations}}
+@Api(description = "the {{{baseName}}} API"){{/useSwaggerAnnotations}}{{#useSwaggerV3Annotations}}
+@Tag(name = "{{{baseName}}}"){{/useSwaggerV3Annotations}}{{#hasConsumes}}
+@Consumes({ {{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}} }){{/hasConsumes}}{{#hasProduces}}
+@Produces({ {{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}} }){{/hasProduces}}
+{{>generatedAnnotation}}
+
+public {{#interfaceOnly}}interface{{/interfaceOnly}}{{^interfaceOnly}}class{{/interfaceOnly}} {{classname}} {
+{{#operations}}
+{{#operation}}
+
+{{#interfaceOnly}}{{>apiInterface}}{{/interfaceOnly}}{{^interfaceOnly}}{{>apiMethod}}{{/interfaceOnly}}
+{{/operation}}
+}
+{{/operations}}

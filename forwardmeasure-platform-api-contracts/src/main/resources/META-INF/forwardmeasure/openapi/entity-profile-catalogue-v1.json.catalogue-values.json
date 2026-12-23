@@ -1,0 +1,11 @@
+{
+  "/components/schemas/FactAssertion/properties/key": [
+    "facts"
+  ],
+  "/components/schemas/IdentifierAssertion/properties/scheme": [
+    "identifier_schemes"
+  ],
+  "/components/schemas/QualifiedIdentifier/properties/scheme": [
+    "identifier_schemes"
+  ]
+}
