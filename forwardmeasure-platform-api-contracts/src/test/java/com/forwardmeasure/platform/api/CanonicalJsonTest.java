@@ -155,10 +155,21 @@ class CanonicalJsonTest {
         CanonicalJson.sha256(reading),
         CanonicalJson.sha256(
             tree("{\"station\":\"north\",\"notes\":[\"b\",\"a\"],\"level\":2.5,\"remark\":null}")));
-    // A generated model, by its contract's member names; its list that holds nothing is written.
+    // A generated model, by its contract's member names; its optional list that defaults to empty
+    // is omitted when empty (JsonInclude.Include.NON_EMPTY), and written when populated.
     assertEquals(
-        "{\"detail\":\"Too large\",\"status\":413,\"title\":\"Refused\",\"violations\":[]}",
+        "{\"detail\":\"Too large\",\"status\":413,\"title\":\"Refused\"}",
         CanonicalJson.text(new Problem().title("Refused").status(413).detail("Too large")));
+    assertEquals(
+        "{\"detail\":\"Too"
+            + " large\",\"status\":413,\"title\":\"Refused\",\"violations\":[{\"field\":\"body\"}]}",
+        CanonicalJson.text(
+            new Problem()
+                .title("Refused")
+                .status(413)
+                .detail("Too large")
+                .addViolationsItem(
+                    new com.forwardmeasure.openworkflow.common.model.Violation().field("body"))));
     assertThrows(IllegalArgumentException.class, () -> CanonicalJson.sha256(Map.of("a", 1)));
     assertThrows(NullPointerException.class, () -> CanonicalJson.sha256(null));
   }
