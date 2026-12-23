@@ -1,0 +1,79 @@
+{{! Shared by every Apache client. Keep the HTTP library out of the dependency-retry module. }}
+  static final class ConnectionPool extends org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager {
+    // HttpClient passes the lease wait to Future.get(duration, unit). DISABLED is zero
+    // there, which polls once. Use HttpCore's unbounded deadline for that timed API.
+    static final Timeout WAIT_FOR_CAPACITY = Timeout.ofMilliseconds(org.apache.hc.core5.util.Deadline.MAX_VALUE.getValue());
+    private final java.util.Set<org.apache.hc.client5.http.io.LeaseRequest> waiting =
+        java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final System.Logger LOG = System.getLogger(ConnectionPool.class.getName());
+    private volatile boolean stopping;
+
+    // Seconds without traffic before the first probe, between probes, and unanswered probes
+    // before the connection is declared dead: a vanished peer is found within about two minutes.
+    private static final int KEEP_ALIVE_IDLE_SECONDS = 60;
+    private static final int KEEP_ALIVE_INTERVAL_SECONDS = 15;
+    private static final int KEEP_ALIVE_PROBES = 4;
+
+    ConnectionPool() {
+      // A call waits for its answer with no timeout, so a peer that has gone without closing the
+      // connection (a node lost, a route dropped) must be found out some other way, or the call
+      // waits for ever. TCP keep-alive does that: the operating system fails the read once the
+      // peer stops answering its probes, and a peer that is only slow answers them and is waited
+      // for. Every other socket setting stays the library's default.
+      setDefaultSocketConfig(
+          org.apache.hc.core5.http.io.SocketConfig.custom()
+              .setSoKeepAlive(true)
+              .setTcpKeepIdle(KEEP_ALIVE_IDLE_SECONDS)
+              .setTcpKeepInterval(KEEP_ALIVE_INTERVAL_SECONDS)
+              .setTcpKeepCount(KEEP_ALIVE_PROBES)
+              .build());
+      com.forwardmeasure.core.retry.HttpPoolSettings.configured().ifPresent(settings -> {
+        setMaxTotal(settings.maxTotal());
+        setDefaultMaxPerRoute(settings.maxPerRoute());
+      });
+    }
+
+    @Override
+    public org.apache.hc.client5.http.io.LeaseRequest lease(String id, org.apache.hc.client5.http.HttpRoute route, Timeout timeout, Object state) {
+      var request = super.lease(id, route, timeout, state);
+      return new org.apache.hc.client5.http.io.LeaseRequest() {
+        @Override
+        public org.apache.hc.client5.http.io.ConnectionEndpoint get(Timeout wait)
+            throws InterruptedException, java.util.concurrent.ExecutionException, java.util.concurrent.TimeoutException {
+          boolean measure = LOG.isLoggable(System.Logger.Level.DEBUG);
+          long started = measure ? System.nanoTime() : 0L;
+          waiting.add(request);
+          try {
+            // A close racing registration either cancels this request or is visible here.
+            if (stopping) request.cancel();
+            return request.get(wait);
+          } catch (InterruptedException interrupted) {
+            request.cancel();
+            throw interrupted;
+          } finally {
+            waiting.remove(request);
+            if (measure && !stopping) {
+              var stats = getStats(route);
+              LOG.log(System.Logger.Level.DEBUG,
+                  "HTTP pool acquisition waitNanos={0} leased={1} available={2} pending={3} max={4}",
+                  Long.toString(System.nanoTime() - started), stats.getLeased(), stats.getAvailable(),
+                  stats.getPending(), stats.getMax());
+            }
+          }
+        }
+
+        @Override
+        public boolean cancel() {
+          return request.cancel();
+        }
+      };
+    }
+
+    @Override
+    public void close(org.apache.hc.core5.io.CloseMode mode) {
+      // StrictConnPool clears the queue on close without signalling its waiting futures.
+      stopping = true;
+      waiting.forEach(org.apache.hc.client5.http.io.LeaseRequest::cancel);
+      super.close(mode);
+    }
+  }

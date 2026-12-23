@@ -1,0 +1,30 @@
+{
+  "openai-chat-completions.openapi.yaml": {
+    "author": "OpenAI",
+    "description": "POST /chat/completions (createChatCompletion) as OpenAI's own document defines it: extracted mechanically at build from OpenAI's whole published document, which the repository keeps as the source, with only the recorded corrections applied where OpenAI's API sends what its document says it never sends.",
+    "source": {
+      "file": "forwardmeasure-core-api-contracts/src/main/openai/openai-openapi.yaml",
+      "source_url": "https://raw.githubusercontent.com/openai/openai-openapi/ce5f4b535b105acd27ca1473c8906d85207cb0cc/openapi.yaml",
+      "repository": "https://github.com/openai/openai-openapi",
+      "commit": "ce5f4b535b105acd27ca1473c8906d85207cb0cc",
+      "commit_date": "2026-11-11T04:12:33Z",
+      "retrieved": "2026-11-11",
+      "sha256": "3283d3e7138758faf2ce61a815633ee9421bed0b4d9933be643cf9f63cb8618d"
+    },
+    "extraction": {
+      "tool": "com.forwardmeasure.core.api.contracts.OpenApiOperationExtract (exec-maven-plugin, process-classes)",
+      "operation": "POST /chat/completions",
+      "operation_id": "createChatCompletion",
+      "kept": "openapi, info, servers, security; the operation and its path's parameters; every component it references transitively, and the security schemes; each node unchanged from the source but for the corrections",
+      "corrections": "forwardmeasure-core-api-contracts/src/main/openai/openai-openapi-corrections.yaml: each names the node, the value OpenAI's document holds there, its replacement and the evidence, and applies only while the document still holds that value"
+    }
+  },
+  "anthropic-messages.openapi.yaml": {
+    "author": "ForwardMeasure",
+    "description": "Written by ForwardMeasure, not Anthropic, which publishes no OpenAPI document: the Messages API request the platform's workflows send and the reply they read.",
+    "source_url": "https://platform.claude.com/docs/en/api/messages",
+    "redirected_from": "https://docs.anthropic.com/en/api/messages",
+    "retrieved": "2026-11-11",
+    "sha256": "0dfbfe19dad72b522c4790139fb07eb0c7bb9bd7583cf63790b23fb28e05bf93"
+  }
+}

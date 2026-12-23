@@ -62,16 +62,16 @@
 
   <modules>
     <module>forwardmeasure-java-core-bom</module>
-    <module>forwardmeasure-platform-typed-data</module>
-    <module>forwardmeasure-platform-identifiers</module>
-    <module>forwardmeasure-platform-dependency-retry</module>
-    <module>forwardmeasure-platform-api-contracts</module>
-    <module>forwardmeasure-platform-server-jaxrs</module>
-    <module>forwardmeasure-platform-netty-http</module>
-    <module>forwardmeasure-platform-quarkus-http</module>
-    <module>forwardmeasure-platform-spring-http</module>
-    <module>forwardmeasure-platform-micronaut-http</module>
-    <module>forwardmeasure-platform-quarkus-security</module>
-    <module>forwardmeasure-platform-spring-security</module>
+    <module>forwardmeasure-core-typed-data</module>
+    <module>forwardmeasure-core-identifiers</module>
+    <module>forwardmeasure-core-dependency-retry</module>
+    <module>forwardmeasure-core-api-contracts</module>
+    <module>forwardmeasure-core-server-jaxrs</module>
+    <module>forwardmeasure-core-netty-http</module>
+    <module>forwardmeasure-core-quarkus-http</module>
+    <module>forwardmeasure-core-spring-http</module>
+    <module>forwardmeasure-core-micronaut-http</module>
+    <module>forwardmeasure-core-quarkus-security</module>
+    <module>forwardmeasure-core-spring-security</module>
   </modules>
 </project>

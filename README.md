@@ -5,12 +5,15 @@ Apache-2.0 core shared Java libraries extracted from `forwardmeasure-platform` s
 ## Modules
 
 - `forwardmeasure-java-core-bom` — BOM for the core OSS modules
-- `forwardmeasure-platform-typed-data` — `@PassThrough` and ArchUnit typed-data/JSON naming rules
-- `forwardmeasure-platform-identifiers` — DID, DID URL, and `TenantId` value types
-- `forwardmeasure-platform-dependency-retry` — shared retry/backoff policy and helper
-- `forwardmeasure-platform-api-contracts` — RFC 9457 Problem, `EntityKind`, and shared API contracts
+- `forwardmeasure-core-typed-data` — `@PassThrough` and ArchUnit typed-data/JSON naming rules
+- `forwardmeasure-core-identifiers` — DID, DID URL, and `TenantId` value types
+- `forwardmeasure-core-dependency-retry` — shared retry/backoff policy and helper
+- `forwardmeasure-core-api-contracts` — RFC 9457 Problem, `EntityKind`, and shared API contracts
+- `forwardmeasure-core-server-jaxrs` — shared JAX-RS server filters and problem mapping
+- `forwardmeasure-core-netty-http`, `forwardmeasure-core-quarkus-http`, `forwardmeasure-core-spring-http`, `forwardmeasure-core-micronaut-http` — HTTP client/server bindings
+- `forwardmeasure-core-quarkus-security`, `forwardmeasure-core-spring-security` — security problem handlers and slow-request filters
 
-Maven coordinates (`com.forwardmeasure.platform:*`) are preserved for full source and binary compatibility across existing consumers.
+Maven coordinates use `com.forwardmeasure.core:forwardmeasure-core-*` and Java packages use `com.forwardmeasure.core.*`.
 
 ## Build
 

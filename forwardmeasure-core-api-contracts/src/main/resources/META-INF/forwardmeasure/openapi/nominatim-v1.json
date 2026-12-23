@@ -1,0 +1,976 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ForwardMeasure Platform Geocoding: Nominatim",
+    "version": "1.0.0",
+    "description": "Nominatim, the platform's geocoding service, as the platform's callers use it (forward geocoding: /search, free-form and structured; /reverse, /lookup, /details and /status). Nominatim publishes no OpenAPI document; this one describes exactly the operations and fields the platform uses, written from its documentation and from the source of the version the platform's nominatim image runs (helm-charts charts/geocoding-helm-chart/images/nominatim).\n\nNominatim 5.3.2 (the nominatim-api package the nominatim image installs, NOMINATIM_VERSION), served by its Falcon frontend under gunicorn at the root path. Documentation: https://nominatim.org/release-docs/5.3/api/Search/, https://nominatim.org/release-docs/5.3/api/Reverse/, https://nominatim.org/release-docs/5.3/api/Lookup/, https://nominatim.org/release-docs/5.3/api/Details/, https://nominatim.org/release-docs/5.3/api/Status/ and https://nominatim.org/release-docs/5.3/api/Output/. Field types the documentation leaves open are read from the v5.3.2 source (src/nominatim_api/v1/format_json.py, format.py and server_glue.py): lat, lon and the bounding box are strings, osm_id and place_rank are integers, /reverse answers one place or {\"error\": \"Unable to geocode\"}, /details names the object's type by its letter (N, W, R), and an error is {\"error\": {\"code\": <status>, \"message\": <text>}} for the JSON formats.\n\nIn-cluster only (the geocoding release's geocoding-nominatim service, namespace geocoding): a caller is given the service's base URL by its deployment, so the document names no server.",
+    "license": {
+      "name": "Apache License, Version 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+    }
+  },
+  "tags": [
+    {
+      "name": "Nominatim",
+      "description": "Nominatim 5.3.2, the geocoding release's geocoding-nominatim service."
+    }
+  ],
+  "paths": {
+    "/search": {
+      "get": {
+        "tags": [
+          "Nominatim"
+        ],
+        "operationId": "search",
+        "summary": "Places matching a free-form query, or a structured one.",
+        "description": "A free-form query (q) or a structured one (amenity, street, city, county, state, country, postalcode), never both: Nominatim refuses the two together with 400. Results are ordered best first.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The free-form query."
+          },
+          {
+            "name": "amenity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Structured query - the name or type of a point of interest."
+          },
+          {
+            "name": "street",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Structured query - house number and street name."
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "county",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "postalcode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Format"
+          },
+          {
+            "$ref": "#/components/parameters/AddressDetails"
+          },
+          {
+            "$ref": "#/components/parameters/ExtraTags"
+          },
+          {
+            "$ref": "#/components/parameters/NameDetails"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many results at most (Nominatim's default 10).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "countrycodes",
+            "in": "query",
+            "required": false,
+            "description": "Only results in these countries, ISO 3166-1 alpha-2 codes separated by commas.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "featureType",
+            "in": "query",
+            "required": false,
+            "description": "Only results of this kind of place, from the address layer.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "country",
+                "state",
+                "city",
+                "settlement"
+              ]
+            }
+          },
+          {
+            "name": "dedupe",
+            "in": "query",
+            "required": false,
+            "description": "1 (Nominatim's default) to answer one result per place that OSM maps several times.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The matching places, best first; empty when none matches.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NominatimPlace"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NominatimError"
+          }
+        }
+      }
+    },
+    "/reverse": {
+      "get": {
+        "tags": [
+          "Nominatim"
+        ],
+        "operationId": "reverse",
+        "summary": "The place at a coordinate.",
+        "description": "The closest place of at most the zoom's detail to the coordinate. When there is none, Nominatim answers 200 with {\"error\": \"Unable to geocode\"} and no place fields.",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "Latitude, WGS 84."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "Longitude, WGS 84."
+          },
+          {
+            "$ref": "#/components/parameters/Format"
+          },
+          {
+            "name": "addressdetails",
+            "in": "query",
+            "required": false,
+            "description": "1 (the default for /reverse) to include the address breakdown.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ExtraTags"
+          },
+          {
+            "$ref": "#/components/parameters/NameDetails"
+          },
+          {
+            "name": "zoom",
+            "in": "query",
+            "required": false,
+            "description": "The detail wanted, 0 (country) to 18 (building, the default): 3 country, 5 state, 8 county, 10 city, 14 suburb, 16 major streets, 17 major and minor streets.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0,
+              "maximum": 18
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The place, or {\"error\":\"Unable to geocode\"} when there is none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NominatimReverseResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NominatimError"
+          }
+        }
+      }
+    },
+    "/details": {
+      "get": {
+        "tags": [
+          "Nominatim"
+        ],
+        "operationId": "details",
+        "summary": "Everything Nominatim holds of one place, for diagnosis.",
+        "description": "One place by its OpenStreetMap object (osmtype and osmid, and class when the object is several places) or by Nominatim's place_id. 404 when there is no such place.",
+        "parameters": [
+          {
+            "name": "osmtype",
+            "in": "query",
+            "required": false,
+            "description": "The OpenStreetMap object's type as its letter.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "N",
+                "W",
+                "R"
+              ]
+            }
+          },
+          {
+            "name": "osmid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The OpenStreetMap object's id."
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The main tag's key, when the object is several places."
+          },
+          {
+            "name": "place_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Nominatim's own id of the place (instead of osmtype and osmid)."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "addressdetails",
+            "in": "query",
+            "required": false,
+            "description": "1 to include the address rows (default 0).",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The place.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NominatimDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NominatimError"
+          },
+          "404": {
+            "$ref": "#/components/responses/NominatimError"
+          }
+        }
+      }
+    },
+    "/lookup": {
+      "get": {
+        "tags": [
+          "Nominatim"
+        ],
+        "operationId": "lookup",
+        "summary": "The places of the given OpenStreetMap objects.",
+        "parameters": [
+          {
+            "name": "osm_ids",
+            "in": "query",
+            "required": true,
+            "description": "OpenStreetMap objects separated by commas, each its type's letter (N node, W way, R relation) and its id, such as R175905. Nominatim answers at most its LOOKUP_MAX_COUNT (50 by default) per request, and refuses more with 400.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Format"
+          },
+          {
+            "name": "addressdetails",
+            "in": "query",
+            "required": false,
+            "description": "1 (the default for /lookup) to include the address breakdown.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ExtraTags"
+          },
+          {
+            "$ref": "#/components/parameters/NameDetails"
+          },
+          {
+            "$ref": "#/components/parameters/AcceptLanguage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The places Nominatim has of the objects asked for; an object it has not is left out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NominatimPlace"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NominatimError"
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "tags": [
+          "Nominatim"
+        ],
+        "operationId": "status",
+        "summary": "Whether Nominatim can answer, and the version of its software and data.",
+        "description": "With format=json the answer is always 200 when the call could be executed: a status of 0 and message OK when Nominatim can answer, otherwise a non-zero status (700 when the database connection failed) and its message.",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nominatim's status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NominatimStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Format": {
+        "name": "format",
+        "in": "query",
+        "required": true,
+        "description": "The output format. The platform reads jsonv2 only.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "jsonv2"
+          ]
+        }
+      },
+      "AddressDetails": {
+        "name": "addressdetails",
+        "in": "query",
+        "required": false,
+        "description": "1 to include the address breakdown (address).",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "enum": [
+            0,
+            1
+          ]
+        }
+      },
+      "ExtraTags": {
+        "name": "extratags",
+        "in": "query",
+        "required": false,
+        "description": "1 to include the place's additional OpenStreetMap tags (extratags).",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "enum": [
+            0,
+            1
+          ]
+        }
+      },
+      "NameDetails": {
+        "name": "namedetails",
+        "in": "query",
+        "required": false,
+        "description": "1 to include every name of the place (namedetails).",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "enum": [
+            0,
+            1
+          ]
+        }
+      },
+      "AcceptLanguage": {
+        "name": "accept-language",
+        "in": "query",
+        "required": false,
+        "description": "The languages names are answered in, as an Accept-Language header lists them.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "NominatimError": {
+        "description": "A refused request, such as a free-form and a structured query together.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/NominatimErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "NominatimPlace": {
+        "type": "object",
+        "description": "One place, in Nominatim's jsonv2 format.",
+        "required": [
+          "licence",
+          "lat",
+          "lon",
+          "category",
+          "type",
+          "place_rank",
+          "importance",
+          "addresstype",
+          "name",
+          "display_name",
+          "boundingbox"
+        ],
+        "properties": {
+          "place_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Nominatim's own id of the place in this database. Not stable across imports."
+          },
+          "licence": {
+            "type": "string"
+          },
+          "osm_type": {
+            "type": "string",
+            "description": "The OpenStreetMap object's type; with osm_id, the place's stable identity.",
+            "enum": [
+              "node",
+              "way",
+              "relation"
+            ]
+          },
+          "osm_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The OpenStreetMap object's id, within its osm_type."
+          },
+          "lat": {
+            "type": "string",
+            "description": "The centroid's latitude in decimal degrees (WGS84)."
+          },
+          "lon": {
+            "type": "string",
+            "description": "The centroid's longitude in decimal degrees (WGS84)."
+          },
+          "category": {
+            "type": "string",
+            "description": "The main OpenStreetMap tag's key, such as place or boundary."
+          },
+          "type": {
+            "type": "string",
+            "description": "The main OpenStreetMap tag's value, such as city or administrative."
+          },
+          "place_rank": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Nominatim's search rank of the place, 0 to 30: 4 a country, 8 a state, 12 a county, 16 a city, 26 a street, 30 a house or point of interest."
+          },
+          "importance": {
+            "type": "number",
+            "format": "double"
+          },
+          "addresstype": {
+            "type": "string",
+            "description": "What the place is as part of an address, such as city or state."
+          },
+          "name": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "object",
+            "description": "With addressdetails=1: the address breakdown, label to name (city, state, country, and ISO3166-2-lvl<N> for the ISO 3166-2 code of the administrative level N it is in), and country_code, the ISO 3166-1 alpha-2 code in lower case.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "extratags": {
+            "type": "object",
+            "description": "With extratags=1, the place's additional OpenStreetMap tags.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "namedetails": {
+            "type": "object",
+            "description": "With namedetails=1, every name of the place, tag to name.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "boundingbox": {
+            "type": "array",
+            "description": "The bounding box as minimum latitude, maximum latitude, minimum longitude, maximum longitude.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NominatimReverseResult": {
+        "type": "object",
+        "description": "The place /reverse found, in jsonv2 (the fields of NominatimPlace), or only error when it found none.",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Unable to geocode, when there is no place at the coordinate."
+          },
+          "place_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "osm_type": {
+            "type": "string",
+            "enum": [
+              "node",
+              "way",
+              "relation"
+            ]
+          },
+          "osm_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lat": {
+            "type": "string"
+          },
+          "lon": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "place_rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "importance": {
+            "type": "number",
+            "format": "double"
+          },
+          "addresstype": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "extratags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "namedetails": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "boundingbox": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NominatimDetails": {
+        "type": "object",
+        "description": "One place as /details answers it (format=json).",
+        "required": [
+          "category",
+          "type",
+          "localname",
+          "names",
+          "addresstags",
+          "calculated_importance",
+          "extratags",
+          "rank_address",
+          "rank_search",
+          "isarea",
+          "centroid",
+          "geometry"
+        ],
+        "properties": {
+          "place_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "parent_place_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "osm_type": {
+            "type": "string",
+            "enum": [
+              "N",
+              "W",
+              "R"
+            ],
+            "description": "The OpenStreetMap object's type, as its letter."
+          },
+          "osm_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "category": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "admin_level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "localname": {
+            "type": "string"
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "addresstags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "housenumber": {
+            "type": "string"
+          },
+          "calculated_postcode": {
+            "type": "string"
+          },
+          "country_code": {
+            "type": "string"
+          },
+          "indexed_date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "importance": {
+            "type": "number",
+            "format": "double"
+          },
+          "calculated_importance": {
+            "type": "number",
+            "format": "double"
+          },
+          "extratags": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "calculated_wikipedia": {
+            "type": "string"
+          },
+          "rank_address": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rank_search": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isarea": {
+            "type": "boolean"
+          },
+          "centroid": {
+            "$ref": "#/components/schemas/GeoJsonGeometry"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/GeoJsonGeometry"
+          },
+          "address": {
+            "type": "array",
+            "description": "With addressdetails=1, the place's address rows, most specific first.",
+            "items": {
+              "$ref": "#/components/schemas/NominatimAddressRow"
+            }
+          }
+        }
+      },
+      "NominatimAddressRow": {
+        "type": "object",
+        "description": "One row of a place's address in /details.",
+        "properties": {
+          "localname": {
+            "type": "string"
+          },
+          "place_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "osm_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "osm_type": {
+            "type": "string",
+            "enum": [
+              "N",
+              "W",
+              "R"
+            ]
+          },
+          "place_type": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "admin_level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rank_address": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "distance": {
+            "type": "number",
+            "format": "double"
+          },
+          "isaddress": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GeoJsonGeometry": {
+        "type": "object",
+        "description": "A GeoJSON geometry; a centroid is a Point whose coordinates are longitude, latitude.",
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "coordinates": {
+            "x-field-extra-annotation": "@com.forwardmeasure.core.typeddata.PassThrough(\"Nominatim returns GeoJSON coordinates nested according to the provider geometry type\")",
+            "description": "The geometry's coordinates, nested as its type requires."
+          }
+        }
+      },
+      "NominatimStatus": {
+        "type": "object",
+        "required": [
+          "status",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "0 when Nominatim can answer; otherwise the failure's code (700 no database connection)."
+          },
+          "message": {
+            "type": "string"
+          },
+          "data_updated": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the data was last updated."
+          },
+          "software_version": {
+            "type": "string"
+          },
+          "database_version": {
+            "type": "string",
+            "description": "The version of the data format in the database."
+          }
+        }
+      },
+      "NominatimErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/NominatimError"
+          }
+        }
+      },
+      "NominatimError": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The HTTP status."
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

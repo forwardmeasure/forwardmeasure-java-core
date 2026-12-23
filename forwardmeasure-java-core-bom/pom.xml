@@ -31,65 +31,65 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-typed-data</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-typed-data</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-identifiers</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-identifiers</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-dependency-retry</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-dependency-retry</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-api-contracts</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-api-contracts</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-api-contracts</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-api-contracts</artifactId>
         <version>${project.version}</version>
         <type>test-jar</type>
         <classifier>tests</classifier>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-server-jaxrs</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-server-jaxrs</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-netty-http</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-netty-http</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-quarkus-http</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-quarkus-http</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-spring-http</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-spring-http</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-micronaut-http</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-micronaut-http</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-quarkus-security</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-quarkus-security</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
-        <groupId>com.forwardmeasure.platform</groupId>
-        <artifactId>forwardmeasure-platform-spring-security</artifactId>
+        <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-spring-security</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>
