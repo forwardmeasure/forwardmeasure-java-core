@@ -1,0 +1,309 @@
+openapi: 3.1.0
+info:
+  title: ForwardMeasure Model Profile Management
+  version: 1.0.0
+  description: |
+    Manages the desired profile and grant resources. Publication is asynchronous:
+    use the Published or Granted condition for the current generation, not the
+    status code of the write, to determine whether the projection is in force.
+servers:
+  - url: /
+security:
+  - bearerAuth: []
+tags:
+  - name: Model Profile Reads
+  - name: Model Profile Creation
+  - name: Model Profile Replacement
+  - name: Model Profiles
+  - name: Model Profile Grant Admission
+  - name: Model Profile Key Upload
+  - name: Model Profile Grants
+paths:
+  /v1/model-profile-actions:
+    get:
+      operationId: getModelProfileActions
+      tags: [Model Profile Reads]
+      description: Returns actions enabled by both AgentOS configuration and the caller's policy.
+      parameters:
+        - name: name
+          in: query
+          schema: { $ref: '#/components/schemas/ProfileName' }
+          description: The proposed profile name, or omit it for collection-level decisions.
+      responses:
+        '200':
+          description: The actions available to the authenticated caller.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelProfileActions' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+  /v1/model-profiles:
+    get:
+      operationId: listModelProfiles
+      tags: [Model Profile Reads]
+      description: Requires model-profile:read.
+      responses:
+        '200':
+          description: The profiles in the cluster.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ManagedModelProfile' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+    post:
+      operationId: createModelProfile
+      tags: [Model Profile Creation]
+      description: Requires model-profile:administer. The name is immutable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateModelProfile' }
+      responses:
+        '201':
+          description: Profile stored, not necessarily published.
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedModelProfile' }
+        '409':
+          description: urn:forwardmeasure:agent-os:model-profile-exists.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422': { $ref: '#/components/responses/InvalidProfile' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+  /v1/model-profiles/{name}:
+    parameters:
+      - $ref: '#/components/parameters/ProfileName'
+    get:
+      operationId: getModelProfile
+      tags: [Model Profile Reads]
+      description: Requires model-profile:read.
+      responses:
+        '200': { $ref: '#/components/responses/ProfileWithRevision' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+    put:
+      operationId: replaceModelProfile
+      tags: [Model Profile Replacement]
+      description: Requires model-profile:administer.
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReplaceModelProfile' }
+      responses:
+        '200': { $ref: '#/components/responses/ProfileWithRevision' }
+        '409':
+          description: The profile is not runtime-managed or a mutation still holds its fence.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412':
+          description: The revision supplied in If-Match is no longer current.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422': { $ref: '#/components/responses/InvalidProfile' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+    delete:
+      operationId: retireModelProfile
+      tags: [Model Profiles]
+      description: Requires model-profile:administer. There is no forced retirement.
+      responses:
+        '204':
+          description: Profile retired.
+        '409': { $ref: '#/components/responses/ProfileInUse' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+  /v1/model-profiles/{name}/key:
+    parameters:
+      - $ref: '#/components/parameters/ProfileName'
+    put:
+      operationId: setModelProfileKey
+      tags: [Model Profile Key Upload]
+      description: Requires model-profile:administer. Send the credential only over TLS.
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+              format: binary
+              writeOnly: true
+              description: The credential as UTF-8 bytes, not echoed in any response or problem.
+      responses:
+        '204':
+          description: Key write accepted.
+        '422':
+          description: urn:forwardmeasure:agent-os:model-profile-key-refused.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+  /v1/model-profile-grants:
+    get:
+      operationId: listModelProfileGrants
+      tags: [Model Profile Reads]
+      description: Requires model-profile:read on the requested tenant.
+      parameters:
+        - name: tenant
+          in: query
+          required: true
+          schema: { type: string, minLength: 1 }
+          description: Tenant DID.
+      responses:
+        '200':
+          description: The tenant's profile grants.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ManagedModelProfileGrant' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+  /v1/model-profile-grants/{tenant}/{name}:
+    parameters:
+      - $ref: '#/components/parameters/ProfileName'
+      - name: tenant
+        in: path
+        required: true
+        schema: { type: string, minLength: 1 }
+        description: Tenant DID.
+    put:
+      operationId: grantModelProfile
+      tags: [Model Profile Grant Admission]
+      description: Requires model-profile:grant on the requested tenant.
+      responses:
+        '200':
+          description: Grant stored, not necessarily in force.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManagedModelProfileGrant' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+    delete:
+      operationId: revokeModelProfileGrant
+      tags: [Model Profile Grants]
+      description: Requires model-profile:grant on the requested tenant.
+      responses:
+        '204':
+          description: Grant revoked or already absent.
+        '409': { $ref: '#/components/responses/ProfileInUse' }
+        default: { $ref: '#/components/responses/UnexpectedProblem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    ProfileName:
+      name: name
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/ProfileName' }
+  responses:
+    UnexpectedProblem:
+      description: An RFC 9457 problem.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InvalidProfile:
+      description: urn:forwardmeasure:agent-os:model-profile-invalid. Violations identify the failed rules.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ProfileInUse:
+      description: urn:forwardmeasure:agent-os:model-profile-in-use. Violations identify referencing grants or settings.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ProfileWithRevision:
+      description: The stored profile and its revision.
+      headers:
+        ETag:
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ManagedModelProfile' }
+  schemas:
+    Problem:
+      $ref: './problem-v1.json#/components/schemas/Problem'
+    ModelProfileActions:
+      type: object
+      additionalProperties: false
+      required: [read_profiles, create_profile]
+      properties:
+        read_profiles:
+          type: boolean
+          description: Whether the caller can list profiles.
+        create_profile:
+          type: boolean
+          description: Whether the caller can create a profile in the requested scope.
+        replace_profile:
+          type: boolean
+          description: Whether the caller can request replacement of the named profile.
+        set_key:
+          type: boolean
+          description: Whether the caller can set the named profile's key.
+        grant_tenant:
+          type: string
+          description: The active tenant DID if the caller may grant the named profile to that tenant; otherwise absent.
+    ProfileName:
+      type: string
+      maxLength: 63
+      pattern: '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'
+    CreateModelProfile:
+      type: object
+      additionalProperties: false
+      required: [name, profile]
+      properties:
+        name: { $ref: '#/components/schemas/ProfileName' }
+        profile: { $ref: './model-profile-catalogue-v1.json#/components/schemas/ModelProfile' }
+    ReplaceModelProfile:
+      type: object
+      additionalProperties: false
+      required: [profile]
+      properties:
+        profile: { $ref: './model-profile-catalogue-v1.json#/components/schemas/ModelProfile' }
+        acknowledge_endpoint_change:
+          type: boolean
+          default: false
+          description: Explicit acknowledgement before moving an already granted profile to another endpoint.
+    ManagedModelProfile:
+      type: object
+      additionalProperties: false
+      required: [name, profile, generation, conditions, key_present]
+      properties:
+        name: { $ref: '#/components/schemas/ProfileName' }
+        profile: { $ref: './model-profile-catalogue-v1.json#/components/schemas/ModelProfile' }
+        generation: { type: integer, format: int64, minimum: 1 }
+        conditions:
+          type: array
+          items: { $ref: '#/components/schemas/ModelProfileCondition' }
+        key_present: { type: boolean }
+        key_last_set: { type: string, format: date-time }
+    ManagedModelProfileGrant:
+      type: object
+      additionalProperties: false
+      required: [tenant, profile, generation, conditions]
+      properties:
+        tenant: { type: string, minLength: 1, description: Tenant DID. }
+        profile: { $ref: '#/components/schemas/ProfileName' }
+        generation: { type: integer, format: int64, minimum: 1 }
+        conditions:
+          type: array
+          items: { $ref: '#/components/schemas/ModelProfileCondition' }
+    ModelProfileCondition:
+      type: object
+      additionalProperties: false
+      required: [type, status, reason, message, observed_generation, last_transition_time]
+      properties:
+        type: { type: string, enum: [Valid, KeyPresent, Published, Granted] }
+        status: { type: string, enum: ['True', 'False', Unknown] }
+        reason: { type: string, minLength: 1 }
+        message: { type: string }
+        observed_generation: { type: integer, format: int64, minimum: 1 }
+        last_transition_time: { type: string, format: date-time }
