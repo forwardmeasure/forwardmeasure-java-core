@@ -36,6 +36,7 @@
     <dependency><groupId>com.fasterxml.jackson.datatype</groupId><artifactId>jackson-datatype-jsr310</artifactId></dependency>
     <dependency><groupId>jakarta.annotation</groupId><artifactId>jakarta.annotation-api</artifactId></dependency>
     <dependency><groupId>jakarta.validation</groupId><artifactId>jakarta.validation-api</artifactId></dependency>
+    <dependency><groupId>org.jspecify</groupId><artifactId>jspecify</artifactId></dependency>
     <!-- provided: the shared templates' @Serdeable only has to compile here. Micronaut deployments
          carry the jar anyway; on Quarkus and Spring the annotation is never loaded. -->
     <dependency><groupId>io.micronaut.serde</groupId><artifactId>micronaut-serde-api</artifactId><scope>provided</scope></dependency>
@@ -104,6 +105,25 @@
           </path>
           <path><groupId>io.micronaut.validation</groupId><artifactId>micronaut-validation-processor</artifactId></path>
         </annotationProcessorPaths>
+      </configuration>
+    </plugin>
+    <plugin><groupId>io.smallrye</groupId><artifactId>jandex-maven-plugin</artifactId>
+      <configuration>
+        <!-- TextOrBlocksSerde implements io.micronaut.serde.Serde (Micronaut-only); exclude it
+             alongside Micronaut's generated $*.class types so Quarkus ArC never tries to index
+             io.micronaut.serde.Serde. -->
+        <fileSets>
+          <fileSet>
+            <directory>${project.build.outputDirectory}</directory>
+            <includes>
+              <include>**/*.class</include>
+            </includes>
+            <excludes>
+              <exclude>**/$*.class</exclude>
+              <exclude>com/forwardmeasure/core/anthropic/TextOrBlocksSerde.class</exclude>
+            </excludes>
+          </fileSet>
+        </fileSets>
       </configuration>
     </plugin>
     <!-- R1ExternalReferenceContractTest: lays out a throwaway product document the way a product

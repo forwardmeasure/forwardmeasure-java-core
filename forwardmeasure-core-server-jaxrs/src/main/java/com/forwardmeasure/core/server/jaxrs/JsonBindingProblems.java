@@ -46,7 +46,7 @@ public final class JsonBindingProblems {
       List.of("Missing required creator property", "Null value for creator property");
   // An empty body - absent, as Quarkus's and Jersey's readers treat it before this is reached.
   private static final String NO_CONTENT = "No content to map due to end-of-input";
-  private static final Pattern ARGUMENT_NAME = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
+  private static final Pattern ARGUMENT_NAME = Pattern.compile("[A-Za-z0-9_$-]+");
   // The message of a body past JsonReadLimits' guards (Jackson does not say which one it was).
   static final String PAST_READ_LIMITS =
       "Nests deeper than "
@@ -135,6 +135,16 @@ public final class JsonBindingProblems {
         String required = RequestProblems.BODY.equals(field) ? argument : field + "." + argument;
         return single(required, PlatformViolationCode.REQUIRED);
       }
+    }
+    String refusedSetter = refusedNullArgument(mapping);
+    if (refusedSetter != null) {
+      String target =
+          RequestProblems.BODY.equals(field)
+              ? refusedSetter
+              : (field.endsWith("." + refusedSetter) || field.equals(refusedSetter)
+                  ? field
+                  : field + "." + refusedSetter);
+      return single(target, PlatformViolationCode.INVALID_VALUE);
     }
     return single(field, PlatformViolationCode.INVALID_VALUE);
   }

@@ -72,7 +72,12 @@ class MicronautRequestBodyLimitAppTest {
 
   /** A JSON body of a generated model, of about {@code bytes} bytes. */
   private static byte[] body(int bytes) throws Exception {
-    return MAPPER.writeValueAsBytes(new Problem().detail("d".repeat(bytes)));
+    return MAPPER.writeValueAsBytes(
+        new Problem()
+            .type(PlatformProblemType.BAD_REQUEST.getValue())
+            .title("Bad")
+            .status(400)
+            .detail("d".repeat(bytes)));
   }
 
   private HttpResponse<String> post(byte[] body, boolean declared) throws Exception {

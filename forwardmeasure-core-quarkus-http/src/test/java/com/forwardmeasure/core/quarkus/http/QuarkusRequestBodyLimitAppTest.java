@@ -52,7 +52,12 @@ class QuarkusRequestBodyLimitAppTest {
 
   /** A JSON body of a generated model, of about {@code bytes} bytes. */
   private byte[] body(int bytes) throws Exception {
-    return mapper.writeValueAsBytes(new Problem().detail("d".repeat(bytes)));
+    return mapper.writeValueAsBytes(
+        new Problem()
+            .type(PlatformProblemType.BAD_REQUEST.getValue())
+            .title("Bad")
+            .status(400)
+            .detail("d".repeat(bytes)));
   }
 
   private HttpResponse<String> post(String path, byte[] body, boolean declared) throws Exception {

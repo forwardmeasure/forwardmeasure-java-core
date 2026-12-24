@@ -158,18 +158,30 @@ class CanonicalJsonTest {
     // A generated model, by its contract's member names; its optional list that defaults to empty
     // is omitted when empty (JsonInclude.Include.NON_EMPTY), and written when populated.
     assertEquals(
-        "{\"detail\":\"Too large\",\"status\":413,\"title\":\"Refused\"}",
-        CanonicalJson.text(new Problem().title("Refused").status(413).detail("Too large")));
-    assertEquals(
-        "{\"detail\":\"Too"
-            + " large\",\"status\":413,\"title\":\"Refused\",\"violations\":[{\"field\":\"body\"}]}",
+        "{\"detail\":\"Too large\",\"status\":413,\"title\":\"Refused\","
+            + "\"type\":\"urn:forwardmeasure:platform:payload-too-large\"}",
         CanonicalJson.text(
             new Problem()
+                .type("urn:forwardmeasure:platform:payload-too-large")
+                .title("Refused")
+                .status(413)
+                .detail("Too large")));
+    assertEquals(
+        "{\"detail\":\"Too large\",\"status\":413,\"title\":\"Refused\","
+            + "\"type\":\"urn:forwardmeasure:platform:payload-too-large\","
+            + "\"violations\":[{\"code\":\"invalid_value\",\"field\":\"body\","
+            + "\"message\":\"Too large\"}]}",
+        CanonicalJson.text(
+            new Problem()
+                .type("urn:forwardmeasure:platform:payload-too-large")
                 .title("Refused")
                 .status(413)
                 .detail("Too large")
                 .addViolationsItem(
-                    new com.forwardmeasure.openworkflow.common.model.Violation().field("body"))));
+                    new com.forwardmeasure.openworkflow.common.model.Violation()
+                        .field("body")
+                        .code("invalid_value")
+                        .message("Too large"))));
     assertThrows(IllegalArgumentException.class, () -> CanonicalJson.sha256(Map.of("a", 1)));
     assertThrows(NullPointerException.class, () -> CanonicalJson.sha256(null));
   }

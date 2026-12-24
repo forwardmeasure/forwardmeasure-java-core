@@ -167,6 +167,16 @@ class JsonBindingProblemsTest {
     assertEquals(500, JsonBindingProblems.problem(failure).getStatus());
   }
 
+  @Test
+  void aResponseGetterRefusingNullIsTheServersFaultNotA400BadRequest() {
+    JsonProcessingException failure =
+        assertThrows(
+            JsonProcessingException.class,
+            () -> SERVER_MAPPER.writeValueAsString(new UnwritableNullField()));
+
+    assertEquals(500, JsonBindingProblems.problem(failure).getStatus());
+  }
+
   /**
    * The server converting JSON it already holds ({@code convertValue}, which wraps Jackson's
    * failure in an {@link IllegalArgumentException}) is its own fault: a 500 logged as an error with
@@ -290,6 +300,12 @@ class JsonBindingProblemsTest {
     }
   }
 
+  static final class UnwritableNullField {
+    public String getReleaseVersion() {
+      return Objects.requireNonNull(null, "release_version");
+    }
+  }
+
   /** A request model that isn't generated: a record that refuses a null argument by name. */
   record Launch(String correlationId, Spec spec) {
     Launch {
@@ -311,6 +327,38 @@ class JsonBindingProblemsTest {
   @Test
   void anArgumentANestedRecordRefusesAsNullIsNamedByItsPath() {
     assertRequired("{\"correlationId\":\"c\",\"spec\":{}}", "spec.name");
+  }
+
+  @Test
+  void aNullForAnOptionalNonNullableGeneratedFieldIsBadRequestAndLoggedWithCause() {
+    JsonProcessingException failure =
+        assertThrows(
+            JsonProcessingException.class,
+            () ->
+                SERVER_MAPPER.readValue(
+                    "{\"evidence_weights\":null}",
+                    com.forwardmeasure.core.api.model.MatchingSettings.class));
+
+    List<ILoggingEvent> logged =
+        logged(
+            () -> {
+              try (Response response = new UnhandledExceptionProblemMapper().toResponse(failure)) {
+                Problem problem = (Problem) response.getEntity();
+                assertEquals(400, response.getStatus());
+                assertEquals(1, problem.getViolations().size(), problem::toString);
+                var violation = problem.getViolations().getFirst();
+                assertEquals("evidence_weights", violation.getField());
+                assertEquals(PlatformViolationCode.INVALID_VALUE.getValue(), violation.getCode());
+              }
+              return null;
+            });
+
+    assertEquals(1, logged.size(), logged::toString);
+    assertEquals(Level.INFO, logged.getFirst().getLevel());
+    String formatted = logged.getFirst().getFormattedMessage();
+    org.junit.jupiter.api.Assertions.assertTrue(formatted.contains("evidence_weights"), formatted);
+    org.junit.jupiter.api.Assertions.assertTrue(
+        formatted.contains(failure.getClass().getName()), formatted);
   }
 
   private static void assertRequired(String body, String field) {

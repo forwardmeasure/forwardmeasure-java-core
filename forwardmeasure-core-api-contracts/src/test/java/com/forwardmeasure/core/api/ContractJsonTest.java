@@ -43,13 +43,24 @@ class ContractJsonTest {
     assertEquals("2026-12-21", ContractJson.text(java.time.LocalDate.parse("2026-12-21")));
     assertNull(ContractJson.text(null));
     assertThrows(
-        IllegalArgumentException.class, () -> ContractJson.text(new Problem().title("Gone")));
+        IllegalArgumentException.class,
+        () ->
+            ContractJson.text(
+                new Problem()
+                    .type("urn:forwardmeasure:platform:not-found")
+                    .title("Gone")
+                    .status(404)));
     assertThrows(IllegalArgumentException.class, () -> ContractJson.text(List.of("a")));
   }
 
   @Test
   void onlyAModelARecordOrATreeIsWrittenAndItsBytesReadBack() {
-    var problem = new Problem().title("Gone").detail("No such item");
+    var problem =
+        new Problem()
+            .type("urn:forwardmeasure:platform:not-found")
+            .title("Gone")
+            .status(404)
+            .detail("No such item");
     assertEquals(problem, ContractJson.read(ContractJson.bytes(problem), Problem.class));
     for (Object untyped : List.of(Map.of("a", 1), List.of(1), new int[] {1}, "text", 7))
       assertThrows(IllegalArgumentException.class, () -> ContractJson.bytes(untyped), "" + untyped);

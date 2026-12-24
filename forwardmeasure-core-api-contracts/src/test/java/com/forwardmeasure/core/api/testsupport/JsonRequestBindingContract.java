@@ -90,6 +90,55 @@ public abstract class JsonRequestBindingContract {
     assertEquals(400, problem.getStatus());
   }
 
+  @Test
+  public void aNullForARequiredFieldIsRefusedAsATypedBadRequestNamingTheField() throws Exception {
+    ObjectNode request = mapper.valueToTree(problem("null title"));
+    request.putNull("title");
+    var response = post(mapper.writeValueAsBytes(request));
+    assertEquals(400, response.statusCode(), response.body());
+    var problem = mapper.readValue(response.body(), Problem.class);
+    assertEquals(PlatformProblemType.BAD_REQUEST.getValue(), problem.getType());
+    assertEquals(400, problem.getStatus());
+    assertTrue(
+        problem.getViolations().stream().anyMatch(v -> "title".equals(v.getField())),
+        response.body());
+  }
+
+  @Test
+  public void aMissingRequiredFieldIsRefusedAsATypedBadRequestNamingTheField() throws Exception {
+    ObjectNode request = mapper.valueToTree(problem("missing title"));
+    request.remove("title");
+    var response = post(mapper.writeValueAsBytes(request));
+    assertEquals(400, response.statusCode(), response.body());
+    var problem = mapper.readValue(response.body(), Problem.class);
+    assertEquals(PlatformProblemType.BAD_REQUEST.getValue(), problem.getType());
+    assertEquals(400, problem.getStatus());
+    assertTrue(
+        problem.getViolations().stream()
+            .anyMatch(
+                v ->
+                    "title".equals(v.getField())
+                        && PlatformViolationCode.REQUIRED.getValue().equals(v.getCode())),
+        response.body());
+  }
+
+  @Test
+  public void aNullForARequiredMapFieldIsRefusedAsATypedBadRequestNamingTheField()
+      throws Exception {
+    var response =
+        post(
+            URI.create(endpoint() + "/document"),
+            "{\"value_type\":\"json\",\"value_json\":null}"
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    assertEquals(400, response.statusCode(), response.body());
+    var problem = mapper.readValue(response.body(), Problem.class);
+    assertEquals(PlatformProblemType.BAD_REQUEST.getValue(), problem.getType());
+    assertEquals(400, problem.getStatus());
+    assertTrue(
+        problem.getViolations().stream().anyMatch(v -> "value_json".equals(v.getField())),
+        response.body());
+  }
+
   protected static Problem problem(String detail) {
     return new Problem()
         .type(PlatformProblemType.BAD_REQUEST.getValue())

@@ -40,6 +40,7 @@ import {{invokerPackage}}.ApiClient;
 {{/vars}}
 })
 {{/jackson}}
+@org.jspecify.annotations.NullMarked
 {{>additionalModelTypeAnnotations}}{{>generatedAnnotation}}{{#discriminator}}{{>typeInfoAnnotation}}{{/discriminator}}{{>xmlAnnotation}}
 {{#vendorExtensions.x-class-extra-annotation}}
 {{{.}}}
@@ -91,8 +92,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
   {{/isContainer}}
   {{/vendorExtensions.x-is-jackson-optional-nullable}}
   {{^vendorExtensions.x-is-jackson-optional-nullable}}
-  {{>nullable_var_annotations}}{{! prevent indent}}
-  private {{>nullableDatatypeWithEnum}} {{name}}{{#defaultValue}} = {{{.}}}{{/defaultValue}};
+  {{#isNullable}}@jakarta.annotation.Nullable {{/isNullable}}{{^isNullable}}{{^defaultValue}}@jakarta.annotation.Nullable {{/defaultValue}}{{/isNullable}}private {{>nullableDatatypeWithEnum}} {{name}}{{#defaultValue}} = {{#isMap}}com.forwardmeasure.core.api.ContractValues.copyMap({{{.}}}, "{{baseName}}"){{/isMap}}{{#isArray}}{{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.copySet({{{.}}}, "{{baseName}}"){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyList({{{.}}}, "{{baseName}}"){{/uniqueItems}}{{/isArray}}{{^isMap}}{{^isArray}}{{{.}}}{{/isArray}}{{/isMap}}{{/defaultValue}};
   {{/vendorExtensions.x-is-jackson-optional-nullable}}
 
   {{/vars}}
@@ -110,17 +110,29 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     this.{{{discriminatorName}}} = this.getClass().getSimpleName();{{/discriminator}}{{/gson}}
   }{{#vendorExtensions.x-has-readonly-properties}}{{^withXml}}
 
-  {{#jackson}}@JsonCreator{{/jackson}}
+  {{#jackson}}@JsonCreator(mode = JsonCreator.Mode.PROPERTIES){{/jackson}}
   public {{classname}}(
   {{#readOnlyVars}}
-    @JsonProperty(JSON_PROPERTY_{{nameInSnakeCase}}) {{{datatypeWithEnum}}} {{name}}{{^-last}}, {{/-last}}
+    @JsonProperty(value = JSON_PROPERTY_{{nameInSnakeCase}}, required = {{#required}}{{^isNullable}}true{{/isNullable}}{{#isNullable}}false{{/isNullable}}{{/required}}{{^required}}false{{/required}}) {{#isNullable}}@jakarta.annotation.Nullable {{/isNullable}}{{{datatypeWithEnum}}} {{name}}{{^-last}}, {{/-last}}
   {{/readOnlyVars}}
   ) {
   this();
   {{#readOnlyVars}}
-    this.{{name}} = {{#vendorExtensions.x-is-jackson-optional-nullable}}{{name}} == null ? JsonNullable.<{{{datatypeWithEnum}}}>undefined() : JsonNullable.of({{name}}){{/vendorExtensions.x-is-jackson-optional-nullable}}{{^vendorExtensions.x-is-jackson-optional-nullable}}{{name}}{{/vendorExtensions.x-is-jackson-optional-nullable}};
+    this.{{name}} = {{#vendorExtensions.x-is-jackson-optional-nullable}}{{name}} == null ? JsonNullable.<{{{datatypeWithEnum}}}>undefined() : JsonNullable.of({{name}}){{/vendorExtensions.x-is-jackson-optional-nullable}}{{^vendorExtensions.x-is-jackson-optional-nullable}}{{#required}}{{^isNullable}}{{#isMap}}com.forwardmeasure.core.api.ContractValues.copyMap({{name}}, "{{baseName}}"){{/isMap}}{{#isArray}}{{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.copySet({{name}}, "{{baseName}}"){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyList({{name}}, "{{baseName}}"){{/uniqueItems}}{{/isArray}}{{^isMap}}{{^isArray}}java.util.Objects.requireNonNull({{name}}, "{{baseName}}"){{/isArray}}{{/isMap}}{{/isNullable}}{{#isNullable}}{{name}}{{/isNullable}}{{/required}}{{^required}}{{name}}{{/required}}{{/vendorExtensions.x-is-jackson-optional-nullable}};
   {{/readOnlyVars}}
-  }{{/withXml}}{{/vendorExtensions.x-has-readonly-properties}}
+  }{{/withXml}}{{/vendorExtensions.x-has-readonly-properties}}{{^vendorExtensions.x-has-readonly-properties}}{{#jackson}}{{#hasRequired}}{{^parent}}{{^withXml}}
+
+  @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+  public {{classname}}(
+  {{#requiredVars}}
+    @JsonProperty(value = JSON_PROPERTY_{{nameInSnakeCase}}, required = {{^isNullable}}true{{/isNullable}}{{#isNullable}}false{{/isNullable}}) {{#isNullable}}@jakarta.annotation.Nullable {{/isNullable}}{{{datatypeWithEnum}}} {{name}}{{^-last}}, {{/-last}}
+  {{/requiredVars}}
+  ) {
+    this();
+  {{#requiredVars}}
+    this.{{name}} = {{^isNullable}}{{#isMap}}com.forwardmeasure.core.api.ContractValues.copyMap({{name}}, "{{baseName}}"){{/isMap}}{{#isArray}}{{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.copySet({{name}}, "{{baseName}}"){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyList({{name}}, "{{baseName}}"){{/uniqueItems}}{{/isArray}}{{^isMap}}{{^isArray}}java.util.Objects.requireNonNull({{name}}, "{{baseName}}"){{/isArray}}{{/isMap}}{{/isNullable}}{{#isNullable}}{{#isMap}}com.forwardmeasure.core.api.ContractValues.copyNullableMap({{name}}){{/isMap}}{{#isArray}}{{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyNullableSet({{name}}){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyNullableList({{name}}){{/uniqueItems}}{{/isArray}}{{^isMap}}{{^isArray}}{{name}}{{/isArray}}{{/isMap}}{{/isNullable}};
+  {{/requiredVars}}
+  }{{/withXml}}{{/parent}}{{/hasRequired}}{{/jackson}}{{/vendorExtensions.x-has-readonly-properties}}
   {{#vars}}
 
   {{^isReadOnly}}
@@ -130,7 +142,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
   ));
 
   {{/vendorExtensions.x-enum-as-string}}
-  public {{classname}} {{name}}({{>nullableArgumentWithEnum}} {{name}}) {
+  public {{classname}} {{name}}({{#isNullable}}@jakarta.annotation.Nullable {{/isNullable}}{{{datatypeWithEnum}}} {{name}}) {
     {{#vendorExtensions.x-enum-as-string}}
     if (!{{{nameInSnakeCase}}}_VALUES.contains({{name}})) {
       throw new IllegalArgumentException({{name}} + " is invalid. Possible values for {{name}}: " + String.join(", ", {{{nameInSnakeCase}}}_VALUES));
@@ -141,7 +153,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     this.{{name}} = JsonNullable.<{{{datatypeWithEnum}}}>of({{name}});
     {{/vendorExtensions.x-is-jackson-optional-nullable}}
     {{^vendorExtensions.x-is-jackson-optional-nullable}}
-    this.{{name}} = {{name}};
+    this.{{name}} = {{^isNullable}}{{#isMap}}com.forwardmeasure.core.api.ContractValues.copyMap({{name}}, "{{baseName}}"){{/isMap}}{{#isArray}}{{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.copySet({{name}}, "{{baseName}}"){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyList({{name}}, "{{baseName}}"){{/uniqueItems}}{{/isArray}}{{^isMap}}{{^isArray}}java.util.Objects.requireNonNull({{name}}, "{{baseName}}"){{/isArray}}{{/isMap}}{{/isNullable}}{{#isNullable}}{{#isMap}}com.forwardmeasure.core.api.ContractValues.copyNullableMap({{name}}){{/isMap}}{{#isArray}}{{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyNullableSet({{name}}){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyNullableList({{name}}){{/uniqueItems}}{{/isArray}}{{^isMap}}{{^isArray}}{{name}}{{/isArray}}{{/isMap}}{{/isNullable}};
     {{/vendorExtensions.x-is-jackson-optional-nullable}}
 {{^required}}{{#isNullable}}
     namedProperties.add("{{baseName}}");
@@ -163,10 +175,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     return this;
     {{/vendorExtensions.x-is-jackson-optional-nullable}}
     {{^vendorExtensions.x-is-jackson-optional-nullable}}
-    if (this.{{name}} == null) {
-      this.{{name}} = {{{defaultValue}}}{{^defaultValue}}new {{#uniqueItems}}LinkedHashSet{{/uniqueItems}}{{^uniqueItems}}ArrayList{{/uniqueItems}}<>(){{/defaultValue}};
-    }
-    this.{{name}}.add({{name}}Item);
+    this.{{name}} = {{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.addToSet(this.{{name}}, {{name}}Item){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.addToList(this.{{name}}, {{name}}Item){{/uniqueItems}};
 {{^required}}{{#isNullable}}
     namedProperties.add("{{baseName}}");
 {{/isNullable}}{{/required}}
@@ -189,10 +198,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     return this;
     {{/vendorExtensions.x-is-jackson-optional-nullable}}
     {{^vendorExtensions.x-is-jackson-optional-nullable}}
-    if (this.{{name}} == null) {
-      this.{{name}} = {{{defaultValue}}}{{^defaultValue}}new HashMap<>(){{/defaultValue}};
-    }
-    this.{{name}}.put(key, {{name}}Item);
+    this.{{name}} = com.forwardmeasure.core.api.ContractValues.putInMap(this.{{name}}, key, {{name}}Item);
 {{^required}}{{#isNullable}}
     namedProperties.add("{{baseName}}");
 {{/isNullable}}{{/required}}
@@ -223,7 +229,6 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
 {{#deprecated}}
   @Deprecated
 {{/deprecated}}
-  {{>nullable_var_annotations}}{{! prevent indent}}
 {{#useBeanValidation}}
 {{>beanValidation}}
 
@@ -241,7 +246,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
   {{!unannotated, Jackson would pick this up automatically and add it *in addition* to the _JsonNullable getter field}}
   @JsonIgnore
 {{/vendorExtensions.x-is-jackson-optional-nullable}}
-{{^vendorExtensions.x-is-jackson-optional-nullable}}{{#jackson}}{{> jackson_annotations}}{{/jackson}}{{/vendorExtensions.x-is-jackson-optional-nullable}}  public {{>nullableDatatypeWithEnum}} {{getter}}() {
+{{^vendorExtensions.x-is-jackson-optional-nullable}}{{#jackson}}{{> jackson_annotations}}{{/jackson}}{{/vendorExtensions.x-is-jackson-optional-nullable}}  {{#isNullable}}@jakarta.annotation.Nullable {{/isNullable}}{{^isNullable}}{{^required}}{{^defaultValue}}@jakarta.annotation.Nullable {{/defaultValue}}{{/required}}{{/isNullable}}public {{>nullableDatatypeWithEnum}} {{getter}}() {
     {{#vendorExtensions.x-is-jackson-optional-nullable}}
     {{#isReadOnly}}{{! A readonly attribute doesn't have setter => jackson will set null directly if explicitly returned by API, so make sure we have an empty JsonNullable}}
     if ({{name}} == null) {
@@ -251,7 +256,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     return {{name}}.orElse(null);
     {{/vendorExtensions.x-is-jackson-optional-nullable}}
     {{^vendorExtensions.x-is-jackson-optional-nullable}}
-    return {{name}};
+    {{#required}}{{^isNullable}}return java.util.Objects.requireNonNull(this.{{name}}, "{{baseName}}");{{/isNullable}}{{#isNullable}}return {{name}};{{/isNullable}}{{/required}}{{^required}}return {{name}};{{/required}}
     {{/vendorExtensions.x-is-jackson-optional-nullable}}
   }
 
@@ -271,7 +276,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
 
   {{^isReadOnly}}
 {{#vendorExtensions.x-setter-extra-annotation}}  {{{vendorExtensions.x-setter-extra-annotation}}}
-{{/vendorExtensions.x-setter-extra-annotation}}{{#jackson}}{{^vendorExtensions.x-is-jackson-optional-nullable}}{{> jackson_annotations}}{{/vendorExtensions.x-is-jackson-optional-nullable}}{{/jackson}}  public void {{setter}}({{>nullableArgumentWithEnum}} {{name}}) {
+{{/vendorExtensions.x-setter-extra-annotation}}{{#jackson}}{{^vendorExtensions.x-is-jackson-optional-nullable}}{{> jackson_annotations}}{{/vendorExtensions.x-is-jackson-optional-nullable}}{{/jackson}}  public void {{setter}}({{#isNullable}}@jakarta.annotation.Nullable {{/isNullable}}{{{datatypeWithEnum}}} {{name}}) {
     {{#vendorExtensions.x-enum-as-string}}
     if (!{{{nameInSnakeCase}}}_VALUES.contains({{name}})) {
       throw new IllegalArgumentException({{name}} + " is invalid. Possible values for {{name}}: " + String.join(", ", {{{nameInSnakeCase}}}_VALUES));
@@ -282,7 +287,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
     this.{{name}} = JsonNullable.<{{{datatypeWithEnum}}}>of({{name}});
     {{/vendorExtensions.x-is-jackson-optional-nullable}}
     {{^vendorExtensions.x-is-jackson-optional-nullable}}
-    this.{{name}} = {{name}};
+    this.{{name}} = {{^isNullable}}{{#isMap}}com.forwardmeasure.core.api.ContractValues.copyMap({{name}}, "{{baseName}}"){{/isMap}}{{#isArray}}{{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.copySet({{name}}, "{{baseName}}"){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyList({{name}}, "{{baseName}}"){{/uniqueItems}}{{/isArray}}{{^isMap}}{{^isArray}}java.util.Objects.requireNonNull({{name}}, "{{baseName}}"){{/isArray}}{{/isMap}}{{/isNullable}}{{#isNullable}}{{#isMap}}com.forwardmeasure.core.api.ContractValues.copyNullableMap({{name}}){{/isMap}}{{#isArray}}{{#uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyNullableSet({{name}}){{/uniqueItems}}{{^uniqueItems}}com.forwardmeasure.core.api.ContractValues.copyNullableList({{name}}){{/uniqueItems}}{{/isArray}}{{^isMap}}{{^isArray}}{{name}}{{/isArray}}{{/isMap}}{{/isNullable}};
     {{/vendorExtensions.x-is-jackson-optional-nullable}}
 {{^required}}{{#isNullable}}
     namedProperties.add("{{baseName}}");
@@ -304,7 +309,7 @@ public class {{classname}} {{#parent}}extends {{{.}}} {{/parent}}{{#vendorExtens
   {{#allVars}}
   {{#isOverridden}}
   @Override
-  public {{classname}} {{name}}({{>nullableArgumentWithEnum}} {{name}}) {
+  public {{classname}} {{name}}({{#isNullable}}@jakarta.annotation.Nullable {{/isNullable}}{{{datatypeWithEnum}}} {{name}}) {
     {{#vendorExtensions.x-is-jackson-optional-nullable}}
     this.{{setter}}(JsonNullable.<{{{datatypeWithEnum}}}>of({{name}}));
     {{/vendorExtensions.x-is-jackson-optional-nullable}}

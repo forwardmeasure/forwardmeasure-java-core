@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * {{.}}
  **/
 {{/description}}
+@org.jspecify.annotations.NullMarked
 {{>generatedAnnotation}}{{>additionalModelTypeAnnotations}}
 {{#vendorExtensions.x-class-extra-annotation}}
 {{{.}}}
@@ -51,6 +52,15 @@ public record {{classname}}(
 {{#vendorExtensions.x-java-values}}
     {{member}} = {{{by}}}({{member}});
 {{/vendorExtensions.x-java-values}}
+{{^vendorExtensions.x-java-behaviour}}
+{{#vars}}
+{{^vendorExtensions.x-java-omit}}
+{{#required}}{{^isNullable}}{{^vendorExtensions.x-java-type}}{{^isBoolean}}{{^isDouble}}{{^isFloat}}{{^isInteger}}{{^isLong}}
+    java.util.Objects.requireNonNull({{name}}, "{{baseName}}");
+{{/isLong}}{{/isInteger}}{{/isFloat}}{{/isDouble}}{{/isBoolean}}{{/vendorExtensions.x-java-type}}{{/isNullable}}{{/required}}
+{{/vendorExtensions.x-java-omit}}
+{{/vars}}
+{{/vendorExtensions.x-java-behaviour}}
 {{#vendorExtensions.x-java-check}}
     {{{.}}}({{#vars}}{{^vendorExtensions.x-java-omit}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.x-java-omit}}{{/vars}});
 {{/vendorExtensions.x-java-check}}
