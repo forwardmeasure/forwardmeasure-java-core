@@ -419,6 +419,32 @@
           </configOptions>
         </configuration>
       </execution>
+      <execution><id>generate-model-profile-management-models</id><phase>generate-sources</phase><goals><goal>generate</goal></goals>
+        <configuration>
+          <inputSpec>${project.basedir}/src/main/resources/META-INF/forwardmeasure/openapi/model-profile-management-v1.openapi.yaml</inputSpec>
+          <generatorName>java</generatorName><generateApis>false</generateApis><generateModels>true</generateModels>
+          <templateDirectory>${project.basedir}/src/main/resources/META-INF/openapi-generator/java</templateDirectory>
+          <generateSupportingFiles>false</generateSupportingFiles>
+          <generateApiTests>false</generateApiTests><generateModelTests>false</generateModelTests>
+          <generateApiDocumentation>false</generateApiDocumentation><generateModelDocumentation>false</generateModelDocumentation>
+          <modelsToGenerate>CreateModelProfile,ReplaceModelProfile,ManagedModelProfile,ManagedModelProfileGrant,ModelProfileCondition,ModelProfileActions</modelsToGenerate>
+          <importMappings>
+            <importMapping>ModelProfile=com.forwardmeasure.core.api.model.ModelProfile</importMapping>
+          </importMappings>
+          <schemaMappings>
+            <schemaMapping>ModelProfile=com.forwardmeasure.core.api.model.ModelProfile</schemaMapping>
+          </schemaMappings>
+          <configOptions>
+            <modelPackage>com.forwardmeasure.core.api.model</modelPackage>
+            <invokerPackage>com.forwardmeasure.core.api.client</invokerPackage>
+            <useJakartaEe>true</useJakartaEe><serializableModel>true</serializableModel>
+            <openApiNullable>false</openApiNullable>
+            <useBeanValidation>true</useBeanValidation><library>native</library><serializationLibrary>jackson</serializationLibrary>
+            <dateLibrary>java8</dateLibrary><withXml>false</withXml><sourceFolder>src/main/java</sourceFolder>
+            <hideGenerationTimestamp>true</hideGenerationTimestamp>
+          </configOptions>
+        </configuration>
+      </execution>
       <!-- Risk R1, Java: the throwaway product document refers to the platform schemas by external
            $ref, and schemaMappings/importMappings point at the platform classes. Every platform
            schema the document reaches, directly or through another platform schema, is mapped.

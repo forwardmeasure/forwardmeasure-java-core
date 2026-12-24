@@ -56,7 +56,6 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "minLength": 1,
             "description": "The full endpoint URL requests are sent to."
           },
           "wire_format": {

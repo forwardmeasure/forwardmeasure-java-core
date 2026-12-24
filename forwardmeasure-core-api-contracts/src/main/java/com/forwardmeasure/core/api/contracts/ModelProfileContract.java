@@ -65,6 +65,18 @@ public final class ModelProfileContract {
                 .putObject("schema")
                 .put("type", "string")
                 .put("pattern", ModelProfileEndpoint.PROFILE_NAME_PATTERN);
+            parameters
+                .addObject()
+                .put("name", ModelProfileEndpoint.PROFILE_DIGEST_PARAMETER)
+                .put("in", "query")
+                .put("required", false)
+                .put(
+                    "description",
+                    "Require this catalogue profile fingerprint before dispatch. Not sent to the"
+                        + " provider.")
+                .putObject("schema")
+                .put("type", "string")
+                .put("pattern", ModelProfileEndpoint.PROFILE_DIGEST_PATTERN);
           }
         }
       }

@@ -41,10 +41,29 @@ public final class ModelProfileEndpoint {
   /** The query parameter of a model profile contract's operation that names the profile. */
   public static final String PROFILE_PARAMETER = "model_profile";
 
+  /** Optional fingerprint of the catalogue profile the call was prepared against. */
+  public static final String PROFILE_DIGEST_PARAMETER = "model_profile_sha256";
+
+  /** Wire format of a profile fingerprint. */
+  public static final String PROFILE_DIGEST_PATTERN = "^[a-f0-9]{64}$";
+
+  /** Path prefix on the internal tenant model gateway. */
+  public static final String GATEWAY_PATH = "/v1/model-profiles/";
+
+  /** Path prefix served only by a sandbox model gateway. */
+  public static final String SANDBOX_GATEWAY_PATH = "/v1/sandbox-model-profiles/";
+
+  /** Prefix of per-profile credentials used by sandbox operations. */
+  public static final String SANDBOX_CREDENTIAL_PREFIX = "sandbox-";
+
+  /** Header carrying the admitted fingerprint on the tenant model gateway request. */
+  public static final String GATEWAY_DIGEST_HEADER = "X-Model-Profile-Sha256";
+
   /** A profile's name as the address carries it, and as the contracts' parameter schema states. */
   public static final String PROFILE_NAME_PATTERN = "^[A-Za-z0-9][A-Za-z0-9._-]*$";
 
   private static final Pattern PROFILE_NAME = Pattern.compile(PROFILE_NAME_PATTERN);
+  private static final Pattern PROFILE_DIGEST = Pattern.compile(PROFILE_DIGEST_PATTERN);
 
   private ModelProfileEndpoint() {}
 
@@ -67,27 +86,7 @@ public final class ModelProfileEndpoint {
    *     no profile, more than one, or one that is not a profile name
    */
   public static String profileNamed(URI address) {
-    Objects.requireNonNull(address, "address");
-    if (!isModelProfileEndpoint(address))
-      throw new IllegalArgumentException(address + " is not a model profile's endpoint");
-    String named = null;
-    String query = address.getRawQuery();
-    if (query != null) {
-      for (String pair : query.split("&", -1)) {
-        int equals = pair.indexOf('=');
-        String name =
-            URLDecoder.decode(
-                equals < 0 ? pair : pair.substring(0, equals), StandardCharsets.UTF_8);
-        if (!PROFILE_PARAMETER.equals(name)) continue;
-        if (named != null)
-          throw new IllegalArgumentException(
-              "A model profile's endpoint names one profile: "
-                  + PROFILE_PARAMETER
-                  + " is given more than once");
-        named =
-            equals < 0 ? "" : URLDecoder.decode(pair.substring(equals + 1), StandardCharsets.UTF_8);
-      }
-    }
+    String named = parameter(address, PROFILE_PARAMETER);
     if (named == null)
       throw new IllegalArgumentException(
           "A model profile's endpoint names its profile in the query parameter "
@@ -100,5 +99,37 @@ public final class ModelProfileEndpoint {
               + PROFILE_PARAMETER
               + " is not one");
     return named;
+  }
+
+  /** The profile fingerprint required by the call, or null when the call leaves it unpinned. */
+  public static String requiredDigest(URI address) {
+    String digest = parameter(address, PROFILE_DIGEST_PARAMETER);
+    if (digest != null && !PROFILE_DIGEST.matcher(digest).matches()) {
+      throw new IllegalArgumentException(PROFILE_DIGEST_PARAMETER + " is not a SHA-256 digest");
+    }
+    return digest;
+  }
+
+  private static String parameter(URI address, String parameter) {
+    Objects.requireNonNull(address, "address");
+    if (!isModelProfileEndpoint(address))
+      throw new IllegalArgumentException(address + " is not a model profile's endpoint");
+    String value = null;
+    String query = address.getRawQuery();
+    if (query != null) {
+      for (String pair : query.split("&", -1)) {
+        int equals = pair.indexOf('=');
+        String name =
+            URLDecoder.decode(
+                equals < 0 ? pair : pair.substring(0, equals), StandardCharsets.UTF_8);
+        if (!parameter.equals(name)) continue;
+        if (value != null)
+          throw new IllegalArgumentException(
+              "A model profile's endpoint gives " + parameter + " more than once");
+        value =
+            equals < 0 ? "" : URLDecoder.decode(pair.substring(equals + 1), StandardCharsets.UTF_8);
+      }
+    }
+    return value;
   }
 }
