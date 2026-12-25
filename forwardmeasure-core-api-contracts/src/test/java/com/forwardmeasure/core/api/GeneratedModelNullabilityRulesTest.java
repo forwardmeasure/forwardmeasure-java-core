@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.forwardmeasure.core.api.model.EntityKind;
+import com.forwardmeasure.core.api.model.IdentifierAssertion;
 import com.forwardmeasure.core.api.model.MatchingEvidenceWeights;
 import com.forwardmeasure.core.api.model.MatchingSettings;
 import com.forwardmeasure.core.api.r1consumer.model.ConsumerEvidence;
@@ -151,8 +152,14 @@ class GeneratedModelNullabilityRulesTest {
   /** Collections are defensively copied on construction and mutation. */
   @Test
   void requiredCollectionsAreDefensivelyCopied() {
-    var ids = new ArrayList<com.forwardmeasure.core.api.model.IdentifierAssertion>();
+    var identifier =
+        new IdentifierAssertion(
+                IdentifierAssertion.AssertionTypeEnum.IDENTIFIER, "aircraft_registration", "N512GV")
+            .issuer("US");
+    var ids = new ArrayList<>(List.of(identifier));
     var evidence = new ConsumerEvidence(EntityKind.PERSON, ids, List.of());
+    ids.clear();
+    assertEquals(List.of(identifier), evidence.getIdentifiers());
     assertThrows(UnsupportedOperationException.class, () -> evidence.getIdentifiers().clear());
     assertThrows(
         NullPointerException.class, () -> new ConsumerEvidence(EntityKind.PERSON, null, List.of()));
