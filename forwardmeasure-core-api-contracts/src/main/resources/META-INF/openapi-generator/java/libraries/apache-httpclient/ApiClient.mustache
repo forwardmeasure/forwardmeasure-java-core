@@ -8,7 +8,7 @@
     BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License
     for the specific language governing permissions and limitations under the License.
 }}
-{{! The java generator 7.26.0's apache-httpclient ApiClient with six changes. A response that
+{{! The java generator 7.26.0's apache-httpclient ApiClient with these changes. A response that
     is not a success is read for its message only when it has a body: a 304 Not Modified (the
     answer to If-None-Match) and any other bodiless response then reach the caller as an
     ApiException with their status and headers, instead of failing in EntityUtils on the absent
@@ -29,7 +29,9 @@
     the shared JsonReadPolicy values (limits sweep, section 9). And a successful answer to an
     operation that returns binary content (InputStream) streams to the caller, who closes it to
     release the connection, instead of being read into memory first; every other answer is
-    processed as upstream processes it. JavaTemplateSyncTest states each change. }}
+    processed as upstream processes it. And a caller that asks for a
+    RawResponse is given any reply unread, whatever its status; read and readElements bind types from
+    a stream. JavaTemplateSyncTest states each change. }}
 {{>licenseInfo}}
 package {{invokerPackage}};
 
@@ -261,6 +263,7 @@ public class ApiClient{{#jsr310}} extends JavaTimeFormatter{{/jsr310}} {
   }
 
 {{>connectionPool}}
+{{>rawResponse}}
   public ApiClient() {
     this(HttpClients.custom().setConnectionManager(new ConnectionPool()).disableAutomaticRetries().build());
   }
@@ -1255,6 +1258,19 @@ public class ApiClient{{#jsr310}} extends JavaTimeFormatter{{/jsr310}} {
 
     try {
       CloseableHttpResponse response = httpClient.execute(builder.build(), context);
+      if (returnType != null && returnType.getType().equals(RawResponse.class)) {
+        // The caller reads and closes the reply, whatever its status.
+        try {
+          lastStatusCode.set(response.getCode());
+          lastResponseHeaders.set(transformResponseHeaders(response.getHeaders()));
+          @SuppressWarnings("unchecked")
+          T raw = (T) new RawResponse(response, lastResponseHeaders.get());
+          return raw;
+        } catch (IOException | RuntimeException | Error failure) {
+          try { response.close(); } catch (IOException closing) { failure.addSuppressed(closing); }
+          throw failure;
+        }
+      }
       if (returnType != null && returnType.getType().equals(InputStream.class)
           && isSuccessfulStatus(response.getCode()) && response.getCode() != HttpStatus.SC_NO_CONTENT
           && response.getEntity() != null) {

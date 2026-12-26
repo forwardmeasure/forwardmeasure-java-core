@@ -37,6 +37,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -51,11 +52,14 @@ import org.apache.hc.core5.function.Supplier;
 import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.io.entity.HttpEntityWrapper;
 import org.apache.hc.core5.http.io.entity.InputStreamEntity;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
+import org.apache.hc.core5.http.message.BasicClassicHttpRequest;
 import org.apache.hc.core5.http.message.BasicHeader;
+import org.apache.hc.core5.net.URIAuthority;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -300,6 +304,85 @@ class OutboundExchangeTest {
             get(server, "/").addHeader(name, "x").build());
     assertEquals(Reason.REQUEST_NOT_ALLOWED, failure.reason());
     assertEquals(0, server.connections());
+  }
+
+  /** Each would let a caller write request lines or headers of its own, or open a tunnel. */
+  @Test
+  void aRequestThatIsNotPlainlyOneIsRefusedBeforeConnecting() throws Exception {
+    LocalServer server = server(reply(ok("")));
+    var withKeyHeader =
+        OutboundDestination.provider(
+            origin(REGISTER, server),
+            Set.of(),
+            "test",
+            OutboundCredential.header("X-Key", () -> KEY));
+    var http = http(PATIENT);
+    var bad = new ArrayList<ClassicHttpRequest>();
+    for (String method : List.of("CONNECT", "TRACE", "GET /x HTTP/1.1\r\nHost: a", "G\u00c9T", ""))
+      bad.add(plain(method, server, "/"));
+    for (String path :
+        List.of("/a b", "/a\r\nX: y", "/a#part", "relative", "*", "/caf\u00e9", "/a\u007f"))
+      bad.add(plain("GET", server, path));
+    for (var header :
+        List.of(
+            new BasicHeader("X-A", "b\r\nX-C: d"),
+            new BasicHeader("X-A", "caf\u00e9"),
+            new BasicHeader("X-A\r\nX-C", "d"),
+            new BasicHeader("X A", "d"),
+            new BasicHeader("X-A", null),
+            new BasicHeader("x-key", "the caller's own"))) {
+      var request = plain("GET", server, "/");
+      request.addHeader(header);
+      bad.add(request);
+    }
+    var nowhere = plain("GET", server, "/");
+    nowhere.setAuthority(null);
+    bad.add(nowhere);
+    var schemeless = plain("GET", server, "/");
+    schemeless.setScheme(null);
+    bad.add(schemeless);
+    var named = plain("GET", server, "/");
+    named.setAuthority(new URIAuthority("user", REGISTER, server.port()));
+    bad.add(named);
+    for (ClassicHttpRequest request : bad) {
+      var failure =
+          assertThrows(
+              OutboundFailure.class,
+              () ->
+                  http.exchange(withKeyHeader, recorded)
+                      .client()
+                      .executeOpen(new HttpHost("https", REGISTER), request, null),
+              request.toString());
+      assertEquals(Reason.REQUEST_NOT_ALLOWED, failure.reason(), request.toString());
+    }
+    assertEquals(0, server.connections());
+  }
+
+  private static BasicClassicHttpRequest plain(String method, LocalServer server, String path) {
+    return new BasicClassicHttpRequest(
+        method, "https", new URIAuthority(REGISTER, server.port()), path);
+  }
+
+  /** Its own type goes with a body, and a request without a path asks for the root. */
+  @Test
+  void aBodyIsSentWithItsTypeAndAnEmptyPathIsTheRoot() throws Exception {
+    var body = new CompletableFuture<String>();
+    LocalServer server =
+        server(
+            connection -> {
+              body.complete(new String(connection.in.readNBytes(7), StandardCharsets.UTF_8));
+              reply(ok("")).run(connection);
+            });
+    var post = plain("POST", server, "");
+    post.addHeader("Accept-Encoding", "gzip");
+    post.setEntity(new StringEntity("{\"a\":1}", ContentType.APPLICATION_JSON));
+    open(http(PATIENT).exchange(destination(server), recorded), post).close();
+    assertEquals("{\"a\":1}", body.get(20, TimeUnit.SECONDS));
+    String head = server.heads.get(0);
+    assertTrue(head.startsWith("POST / HTTP/1.1\r\n"), head);
+    assertTrue(head.contains("Content-Type: application/json"), head);
+    assertTrue(head.contains("Content-Length: 7\r\n"), head);
+    assertTrue(head.contains("Accept-Encoding: gzip\r\n"), head);
   }
 
   @Test

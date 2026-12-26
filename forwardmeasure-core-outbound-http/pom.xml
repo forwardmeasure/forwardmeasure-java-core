@@ -31,6 +31,43 @@
     generated client its HTTP client, and has no framework dependency.</description>
   <dependencies>
     <dependency><groupId>org.apache.httpcomponents.client5</groupId><artifactId>httpclient5</artifactId></dependency>
+    <!-- The tests generate a client from the shared templates and send its calls through this
+         module, as the source gateway does. Nothing of it is in the module itself. -->
+    <dependency><groupId>com.forwardmeasure.core</groupId><artifactId>forwardmeasure-core-api-contracts</artifactId><version>${project.version}</version><scope>test</scope></dependency>
+    <dependency><groupId>com.forwardmeasure.core</groupId><artifactId>forwardmeasure-core-dependency-retry</artifactId><version>${project.version}</version><scope>test</scope></dependency>
+    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>com.fasterxml.jackson.datatype</groupId><artifactId>jackson-datatype-jsr310</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>jakarta.annotation</groupId><artifactId>jakarta.annotation-api</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.micronaut.serde</groupId><artifactId>micronaut-serde-api</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>io.micronaut</groupId><artifactId>micronaut-core</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
   </dependencies>
+  <build><plugins>
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+      <executions><execution><id>default-testCompile</id>
+        <configuration><showWarnings>false</showWarnings><compilerArgs combine.self="override"><arg>-Xlint:none</arg></compilerArgs></configuration>
+      </execution></executions>
+    </plugin>
+    <plugin><groupId>org.openapitools</groupId><artifactId>openapi-generator-maven-plugin</artifactId>
+      <executions><execution><id>generate-test-client</id><phase>generate-test-sources</phase><goals><goal>generate</goal></goals>
+        <configuration>
+          <inputSpec>${project.basedir}/src/test/resources/register.openapi.yaml</inputSpec>
+          <generatorName>java</generatorName><library>apache-httpclient</library>
+          <templateDirectory>${project.basedir}/../forwardmeasure-core-api-contracts/src/main/resources/META-INF/openapi-generator/java</templateDirectory>
+          <output>${project.build.directory}/generated-test-sources/openapi</output>
+          <addCompileSourceRoot>false</addCompileSourceRoot><addTestCompileSourceRoot>true</addTestCompileSourceRoot>
+          <apiPackage>com.forwardmeasure.core.outbound.register.api</apiPackage>
+          <modelPackage>com.forwardmeasure.core.outbound.register.model</modelPackage>
+          <invokerPackage>com.forwardmeasure.core.outbound.register</invokerPackage>
+          <typeMappings><typeMapping>File=java.io.InputStream</typeMapping><typeMapping>file=java.io.InputStream</typeMapping></typeMappings>
+          <generateApiTests>false</generateApiTests><generateModelTests>false</generateModelTests>
+          <generateApiDocumentation>false</generateApiDocumentation><generateModelDocumentation>false</generateModelDocumentation>
+          <configOptions>
+            <hideGenerationTimestamp>true</hideGenerationTimestamp><openApiNullable>false</openApiNullable>
+            <serializationLibrary>jackson</serializationLibrary><useJakartaEe>true</useJakartaEe><dateLibrary>java8</dateLibrary>
+          </configOptions>
+        </configuration>
+      </execution></executions>
+    </plugin>
+  </plugins></build>
 </project>

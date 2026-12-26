@@ -144,6 +144,20 @@ class JavaTemplateSyncTest {
   private static final String BINARY_ANSWER_STREAMED =
       "    try {\n"
           + "      CloseableHttpResponse response = httpClient.execute(builder.build(), context);\n"
+          + "      if (returnType != null && returnType.getType().equals(RawResponse.class)) {\n"
+          + "        // The caller reads and closes the reply, whatever its status.\n"
+          + "        try {\n"
+          + "          lastStatusCode.set(response.getCode());\n"
+          + "          lastResponseHeaders.set(transformResponseHeaders(response.getHeaders()));\n"
+          + "          @SuppressWarnings(\"unchecked\")\n"
+          + "          T raw = (T) new RawResponse(response, lastResponseHeaders.get());\n"
+          + "          return raw;\n"
+          + "        } catch (IOException | RuntimeException | Error failure) {\n"
+          + "          try { response.close(); } catch (IOException closing) {"
+          + " failure.addSuppressed(closing); }\n"
+          + "          throw failure;\n"
+          + "        }\n"
+          + "      }\n"
           + "      if (returnType != null && returnType.getType().equals(InputStream.class)\n"
           + "          && isSuccessfulStatus(response.getCode()) && response.getCode() !="
           + " HttpStatus.SC_NO_CONTENT\n"
@@ -170,6 +184,21 @@ class JavaTemplateSyncTest {
           + "      try (response) {\n"
           + "        return processResponse(response, returnType);\n"
           + "      }\n";
+
+  /** Upstream's operation calls the client itself, with its own type. */
+  private static final String OPERATION_CALL =
+      "    {{#returnType}}\n"
+          + "    TypeReference<{{{returnType}}}> localVarReturnType = new"
+          + " TypeReference<{{{returnType}}}>() {};\n"
+          + "    return apiClient.invokeAPI(\n"
+          + "    {{/returnType}}\n"
+          + "    {{^returnType}}\n"
+          + "    apiClient.invokeAPI(\n"
+          + "    {{/returnType}}\n";
+
+  private static final String OPERATION_RETURN_TYPE =
+      "       "
+          + " {{#returnType}}localVarReturnType{{/returnType}}{{^returnType}}null{{/returnType}}\n";
 
   /** Upstream's default client, which retries an idempotent request itself (once, after 1 s). */
   private static final String DEFAULT_CLIENT_RETRIES = "    this(HttpClients.createDefault());\n";
@@ -294,7 +323,9 @@ class JavaTemplateSyncTest {
             .replace(READ_TIMEOUT_FIELD, "")
             .replace(READ_TIMEOUT_ACCESSORS, "")
             .replace(CONNECTED_CALLS_TIMED, CONNECTED_CALLS_WAIT)
-            .replace("  public ApiClient() {", "{{>connectionPool}}\n  public ApiClient() {")
+            .replace(
+                "  public ApiClient() {",
+                "{{>connectionPool}}\n{{>rawResponse}}\n  public ApiClient() {")
             .replace(DEFAULT_CLIENT_RETRIES, DEFAULT_CLIENT_RETRIES_NOTHING)
             .replace(JACKSON_IMPORT, JACKSON_AND_RETRY_IMPORTS)
             .replace(CONNECT_TIMEOUT_FIELD, CONNECT_TIMEOUT_FIELDS)
@@ -315,6 +346,28 @@ class JavaTemplateSyncTest {
     String ours = body(read(OURS + "ApiClient.mustache"));
     assertEquals(-1, ours.indexOf("readTimeout"));
     assertEquals(1, ours.split(Pattern.quote(CONNECTED_CALLS_WAIT), -1).length - 1);
+  }
+
+  /**
+   * Each operation's request is built in one private method. Taking our additions out of the
+   * template gives upstream's back, so nothing else can differ.
+   */
+  @Test
+  void ourOperationsAreUpstreamsButForTheRawMethodAndTheReader() throws Exception {
+    String upstream = read(UPSTREAM + "api.mustache");
+    String ours = body(read(OURS + "api.mustache"));
+    String delegate = "    {{#returnType}}return {{/returnType}}this.{{operationId}}Call(";
+    String shared = "  private <T> T {{operationId}}Call(";
+    int from = ours.indexOf(delegate);
+    int to = ours.indexOf("{\n", ours.indexOf(shared)) + 2;
+    String restored = ours.substring(0, from) + ours.substring(to);
+    for (String fragment : new String[] {OPERATION_CALL, OPERATION_RETURN_TYPE})
+      assertEquals(1, upstream.split(Pattern.quote(fragment), -1).length - 1, fragment);
+    assertEquals(
+        upstream
+            .replace(OPERATION_CALL, "    return apiClient.invokeAPI(\n")
+            .replace(OPERATION_RETURN_TYPE, "        localVarReturnType\n"),
+        restored);
   }
 
   /** The template without its two leading comments: the licence and what it changes. */

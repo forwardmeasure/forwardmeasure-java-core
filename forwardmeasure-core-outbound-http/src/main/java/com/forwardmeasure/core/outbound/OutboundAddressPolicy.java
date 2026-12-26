@@ -215,18 +215,6 @@ public final class OutboundAddressPolicy {
     }
 
     @Override
-    public boolean equals(Object other) {
-      return other instanceof Network network
-          && length == network.length
-          && Arrays.equals(prefix, network.prefix);
-    }
-
-    @Override
-    public int hashCode() {
-      return 31 * Arrays.hashCode(prefix) + length;
-    }
-
-    @Override
     public String toString() {
       String address;
       try {
