@@ -43,6 +43,7 @@ public final class OutboundAddressPolicy {
           Network.parse("100.64.0.0/10"),
           Network.parse("127.0.0.0/8"),
           Network.parse("169.254.0.0/16"),
+          Network.parse("168.63.129.16/32"),
           Network.parse("172.16.0.0/12"),
           Network.parse("192.0.0.0/24"),
           Network.parse("192.0.2.0/24"),
@@ -72,7 +73,10 @@ public final class OutboundAddressPolicy {
       List.of(
           Network.parse("0.0.0.0/8"),
           Network.parse("127.0.0.0/8"),
+          Network.parse("100.100.100.200/32"),
+          Network.parse("168.63.129.16/32"),
           Network.parse("169.254.0.0/16"),
+          Network.parse("192.0.0.192/32"),
           Network.parse("224.0.0.0/4"),
           Network.parse("255.255.255.255/32"),
           Network.parse("::/128"),

@@ -117,7 +117,7 @@ public final class OutboundExchange implements AutoCloseable {
     ClassicHttpRequest request = admitted(given);
     Wire wire = next(1);
     ClassicHttpResponse reply = transmit(wire, destination.origin(), request);
-    ReplyHead head = head(reply);
+    ReplyHead head = head(request, reply);
     if (REDIRECTS.contains(head.status())) {
       Optional<URI> target = allowedTarget(request, head);
       // Its body is of no use, and the next request has a connection of its own.
@@ -126,7 +126,7 @@ public final class OutboundExchange implements AutoCloseable {
       recorder.followingRedirect(head);
       wire = next(2);
       reply = transmit(wire, OutboundOrigin.of(target.get()), afterRedirect(request, target.get()));
-      head = head(reply);
+      head = head(request, reply);
       if (REDIRECTS.contains(head.status())) {
         wire.reset(null);
         throw refuseRedirect(2, head);
@@ -135,8 +135,8 @@ public final class OutboundExchange implements AutoCloseable {
     boolean handedOver = false;
     try {
       recorder.answered(head);
-      if (reply.getEntity() == null || reply.getEntity().getContentLength() == 0) wire.finish();
-      else reply.setEntity(new ReplyBody(reply.getEntity(), wire));
+      if (hasBody(request, head.status())) wire.receiveBody(reply);
+      else wire.finish();
       handedOver = true;
       return reply;
     } finally {
@@ -177,8 +177,10 @@ public final class OutboundExchange implements AutoCloseable {
         given.getEntity() != null && given.getEntity().getContentLength() == 0
             ? null
             : given.getEntity();
+    // Trailers are headers sent after the body, where nothing below would check them.
+    if (body != null && body.getTrailers() != null) throw notAllowed(null);
     Optional<OutboundCredential> credential = destination.credential();
-    var request = new BasicClassicHttpRequest(method, path);
+    var request = request(method, path);
     for (Header header : given.getHeaders()) {
       String name = header.getName();
       if (!HeaderRules.isName(name)
@@ -197,6 +199,11 @@ public final class OutboundExchange implements AutoCloseable {
       request.setHeader(key.name(), key.value());
     }
     return request;
+  }
+
+  /** With the path exactly as given. Parsed as an address, "//a/b" would lose its first part. */
+  private static BasicClassicHttpRequest request(String method, String path) {
+    return new BasicClassicHttpRequest(method, null, null, path);
   }
 
   private boolean toTheDestination(ClassicHttpRequest given) {
@@ -244,6 +251,8 @@ public final class OutboundExchange implements AutoCloseable {
     try {
       URI target = new URI(locations.get(0).value().strip());
       if (!target.isAbsolute()) {
+        // Java resolves "?page=2" against the wrong path.
+        if (target.getRawPath().isEmpty()) return Optional.empty();
         OutboundOrigin from = destination.origin();
         target =
             new URI(from.scheme() + "://" + from.host() + ":" + from.port() + request.getPath())
@@ -269,20 +278,26 @@ public final class OutboundExchange implements AutoCloseable {
    */
   private ClassicHttpRequest afterRedirect(ClassicHttpRequest first, URI target)
       throws OutboundFailure {
-    var request = new BasicClassicHttpRequest(first.getMethod(), path(target));
+    var request = request(first.getMethod(), path(target));
     for (Header accept : first.getHeaders("Accept")) request.addHeader("Accept", accept.getValue());
     complete(request, OutboundOrigin.of(target));
     return request;
   }
 
-  private static ReplyHead head(ClassicHttpResponse reply) {
-    HttpEntity body = reply.getEntity();
+  private static boolean hasBody(ClassicHttpRequest request, int status) {
+    return !request.getMethod().equals("HEAD") && status != 204 && status != 304;
+  }
+
+  /** From the headers alone, so that an answer is reported even if its body proves unreadable. */
+  private static ReplyHead head(ClassicHttpRequest request, ClassicHttpResponse reply) {
     return new ReplyHead(
         reply.getCode(),
         Arrays.stream(reply.getHeaders())
             .map(header -> new ReplyHead.Header(header.getName(), header.getValue()))
             .toList(),
-        body == null || body.isChunked() || body.getContentLength() >= 0);
+        !hasBody(request, reply.getCode())
+            || reply.containsHeader("Content-Length")
+            || reply.containsHeader("Transfer-Encoding"));
   }
 
   @Override

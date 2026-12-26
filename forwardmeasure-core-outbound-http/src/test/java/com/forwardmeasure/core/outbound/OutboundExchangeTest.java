@@ -29,7 +29,11 @@ import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.net.InetAddress;
+import java.net.Proxy;
+import java.net.ProxySelector;
 import java.net.ServerSocket;
+import java.net.SocketAddress;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -43,11 +47,15 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.function.Supplier;
 import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.io.entity.HttpEntityWrapper;
 import org.apache.hc.core5.http.io.entity.InputStreamEntity;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
+import org.apache.hc.core5.http.message.BasicHeader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -65,7 +73,7 @@ class OutboundExchangeTest {
   private static final OutboundTimeouts PATIENT =
       new OutboundTimeouts(Duration.ofSeconds(5), Duration.ofSeconds(20));
   private static final OutboundTimeouts BRISK =
-      new OutboundTimeouts(Duration.ofSeconds(5), Duration.ofMillis(600));
+      new OutboundTimeouts(Duration.ofSeconds(5), Duration.ofSeconds(2));
 
   @TempDir static Path keys;
   private static LocalServer.Identity identity;
@@ -365,14 +373,23 @@ class OutboundExchangeTest {
   void aProxySetForTheWholeJvmIsNotUsed() throws Exception {
     LocalServer server = server(reply(ok("direct")));
     try (var proxy = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
-      System.setProperty("socksProxyHost", "127.0.0.1");
-      System.setProperty("socksProxyPort", String.valueOf(proxy.getLocalPort()));
+      // Set as a selector: Java ignores the proxy properties for this machine's own addresses.
+      ProxySelector before = ProxySelector.getDefault();
+      ProxySelector.setDefault(
+          new ProxySelector() {
+            @Override
+            public List<Proxy> select(URI uri) {
+              return List.of(new Proxy(Proxy.Type.SOCKS, proxy.getLocalSocketAddress()));
+            }
+
+            @Override
+            public void connectFailed(URI uri, SocketAddress address, IOException failure) {}
+          });
       try (var response =
           open(http(PATIENT).exchange(destination(server), recorded), get(server, "/").build())) {
         assertEquals(200, response.getCode());
       } finally {
-        System.clearProperty("socksProxyHost");
-        System.clearProperty("socksProxyPort");
+        ProxySelector.setDefault(before);
       }
     }
   }
@@ -390,6 +407,7 @@ class OutboundExchangeTest {
       assertEquals("inside", new String(response.getEntity().getContent().readAllBytes()));
     }
     assertFalse(server.heads.get(0).contains("Authorization"));
+    assertEquals(LocalServer.End.CLOSED, server.awaitEnd());
   }
 
   // Redirects
@@ -641,7 +659,9 @@ class OutboundExchangeTest {
       strings = {
         "HTTP/1.1 200 OK\nContent-Length: 1000\n\npart",
         "HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n4\npart\n",
-        "HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\nzz\npart\n"
+        "HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\nzz\npart\n",
+        "HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n4\npart\n0000",
+        "HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n4\npart\n0\n"
       })
   void aReplyThatBreaksOffIsNeverTakenForAWholeOne(String text) throws Exception {
     LocalServer server =
@@ -657,6 +677,10 @@ class OutboundExchangeTest {
               OutboundFailure.class, () -> response.getEntity().getContent().readAllBytes());
       assertEquals(Reason.REPLY_BROKEN, failure.reason());
       assertTrue(failure.answered());
+      assertThrows(
+          OutboundFailure.class,
+          () -> response.getEntity().getContent().read(),
+          "a later read must not find a normal end");
     }
     assertTrue(recorded.last.get().framed());
   }
@@ -716,7 +740,7 @@ class OutboundExchangeTest {
             connection -> {
               connection.send("HTTP/1.1 200 OK\nContent-Length: 12\n\n");
               for (int i = 0; i < 12; i++) {
-                Thread.sleep(150);
+                Thread.sleep(500);
                 connection.send("x");
               }
               connection.readToEnd();
@@ -886,6 +910,231 @@ class OutboundExchangeTest {
           List.of("register.example", "elsewhere", "token", "Person", "search", KEY, "127.0.0.1"))
         assertFalse(printed.toString().contains(secret), secret + " in " + printed);
     }
+  }
+
+  // Found in review
+
+  @Test
+  void aPathThatStartsWithTwoSlashesIsSentAsItIs() throws Exception {
+    LocalServer files = server(reply(ok("")));
+    LocalServer register =
+        server(reply(redirect(302, "https://files.example:" + files.port() + "//bucket/d.pdf")));
+    open(
+            http(PATIENT).exchange(destination(register, files), recorded),
+            get(register, "//a/b").build())
+        .close();
+    assertTrue(register.heads.get(0).startsWith("GET //a/b HTTP/1.1\r\n"));
+    assertTrue(files.heads.get(0).startsWith("GET //bucket/d.pdf HTTP/1.1\r\n"));
+  }
+
+  /** The server waits for us to close first, as servers may. */
+  @Test
+  void aCompleteReplyDoesNotWaitForTheServerToClose() throws Exception {
+    LocalServer server = server(reply(ok("whole")));
+    var exchange = http(PATIENT).exchange(destination(server), recorded);
+    try (var response = open(exchange, get(server, "/").build())) {
+      long start = System.nanoTime();
+      response.getEntity().getContent().readAllBytes();
+      assertTrue(System.nanoTime() - start < PATIENT.silence().toNanos() / 2);
+    }
+    assertEquals(LocalServer.End.CLOSED, server.awaitEnd());
+  }
+
+  /** One array, handed over in one call, that takes longer in all than the silence period. */
+  @Test
+  void aLargeUploadThatKeepsMovingIsNotSilent() throws Exception {
+    int size = 48 * 1024 * 1024;
+    LocalServer server =
+        server(
+            connection -> {
+              for (int left = size; left > 0; ) {
+                left -= connection.in.readNBytes(Math.min(left, 512 * 1024)).length;
+                Thread.sleep(50);
+              }
+              reply(ok("stored")).run(connection);
+            });
+    var post =
+        ClassicRequestBuilder.post("https://register.example:" + server.port() + "/")
+            .setEntity(new byte[size], ContentType.APPLICATION_OCTET_STREAM)
+            .build();
+    try (var response = open(http(BRISK).exchange(destination(server), recorded), post)) {
+      assertEquals("stored", new String(response.getEntity().getContent().readAllBytes()));
+    }
+  }
+
+  @Test
+  void manyHeadersAndLongOnesAreRead() throws Exception {
+    var text = new StringBuilder("HTTP/1.1 200 OK\nContent-Length: 0\n");
+    for (int i = 0; i < 150; i++) text.append("X-").append(i).append(": v\n");
+    text.append("X-Long: ").append("a".repeat(20_000)).append("\n\n");
+    LocalServer server = server(reply(text.toString()));
+    open(http(PATIENT).exchange(destination(server), recorded), get(server, "/").build()).close();
+    assertEquals(152, recorded.last.get().headers().size());
+    assertEquals(20_000, recorded.last.get().first("X-Long").orElseThrow().length());
+  }
+
+  /** Ended properly, a part of an upload would be acted on as the whole. */
+  @Test
+  void anUploadThatFailsHalfWayIsNotEndedAsIfWhole() throws Exception {
+    var body = new CompletableFuture<String>();
+    LocalServer server =
+        server(
+            connection -> {
+              var arrived = new StringBuilder();
+              try {
+                for (int next; (next = connection.in.read()) >= 0; ) arrived.append((char) next);
+              } catch (IOException reset) {
+                arrived.append("[reset]");
+              }
+              body.complete(arrived.toString());
+            });
+    var failing =
+        new InputStream() {
+          private int given;
+
+          @Override
+          public int read() throws IOException {
+            if (given++ < 20_000) return 'x';
+            throw new IOException("the caller's stream failed");
+          }
+        };
+    var post =
+        ClassicRequestBuilder.post("https://register.example:" + server.port() + "/")
+            .setEntity(new InputStreamEntity(failing, ContentType.APPLICATION_OCTET_STREAM))
+            .build();
+    OutboundFailure failure = fails(http(PATIENT).exchange(destination(server), recorded), post);
+    assertTrue(failure.mayHaveBeenSent());
+    assertFalse(failure.toString().contains("caller's stream"));
+    String arrived = body.get(20, TimeUnit.SECONDS);
+    assertTrue(arrived.endsWith("[reset]"));
+    assertFalse(arrived.contains("\r\n0\r\n"));
+  }
+
+  @Test
+  void anAnswerWhoseHeadersContradictEachOtherIsStillReported() throws Exception {
+    LocalServer server =
+        server(reply("HTTP/1.1 200 OK\nContent-Length: 4\nContent-Length: 5\n\nbody"));
+    OutboundFailure failure =
+        fails(http(PATIENT).exchange(destination(server), recorded), get(server, "/").build());
+    assertEquals(Reason.REPLY_BROKEN, failure.reason());
+    assertTrue(failure.answered());
+    assertEquals(List.of("answered 200"), recorded.events);
+  }
+
+  @Test
+  void headersAfterTheBodyAreRefused() throws Exception {
+    LocalServer server = server(reply(ok("")));
+    var body =
+        new HttpEntityWrapper(new StringEntity("{}", ContentType.APPLICATION_JSON)) {
+          @Override
+          public Supplier<List<? extends Header>> getTrailers() {
+            return () -> List.of(new BasicHeader("Authorization", "x"));
+          }
+        };
+    var post =
+        ClassicRequestBuilder.post("https://register.example:" + server.port() + "/")
+            .setEntity(body)
+            .build();
+    assertEquals(
+        Reason.REQUEST_NOT_ALLOWED,
+        fails(http(PATIENT).exchange(destination(server), recorded), post).reason());
+    assertEquals(0, server.connections());
+  }
+
+  @Test
+  void aRedirectHostThatResolvesToAPrivateAddressIsRefused() throws Exception {
+    LocalServer files = server(reply(ok("")));
+    LocalServer register =
+        server(reply(redirect(302, "https://files.example:" + files.port() + "/")));
+    var names =
+        new VettingDnsResolver(
+            OutboundAddressPolicy.permitting(List.of("127.0.0.1/32", "::1/128")),
+            new FixedNames(
+                Map.of(
+                    REGISTER,
+                    new InetAddress[] {InetAddress.getLoopbackAddress()},
+                    FILES,
+                    new InetAddress[] {InetAddress.getByName("127.0.0.2")})));
+    try (var http = new OutboundHttp(PATIENT, identity.client(), names, names)) {
+      OutboundFailure failure =
+          fails(http.exchange(destination(register, files), recorded), get(register, "/").build());
+      assertEquals(Reason.ADDRESS_REFUSED, failure.reason());
+      assertEquals(2, failure.request());
+      assertFalse(failure.mayHaveBeenSent());
+    }
+    assertEquals(0, files.connections());
+  }
+
+  @Test
+  void anInternalServiceCannotRedirect() throws Exception {
+    var server = new LocalServer(null, connection -> reply(redirect(302, "/b")).run(connection));
+    opened.add(server);
+    var internal =
+        OutboundDestination.internal(new OutboundOrigin("http", REGISTER, server.port()), "test");
+    OutboundFailure failure =
+        fails(
+            http(PATIENT).exchange(internal, recorded),
+            ClassicRequestBuilder.get("http://register.example:" + server.port() + "/a").build());
+    assertEquals(Reason.REDIRECT_REFUSED, failure.reason());
+    assertEquals(1, server.connections());
+  }
+
+  @Test
+  void aHeadRequestHasNoBodyToWaitFor() throws Exception {
+    LocalServer server = server(reply("HTTP/1.1 200 OK\nContent-Length: 1000\n\n"));
+    var head =
+        ClassicRequestBuilder.head("https://register.example:" + server.port() + "/").build();
+    try (var response = open(http(PATIENT).exchange(destination(server), recorded), head)) {
+      assertNull(response.getEntity());
+    }
+    assertEquals(LocalServer.End.CLOSED, server.awaitEnd());
+  }
+
+  /** Accepts connections and never speaks, so that TLS cannot be agreed. */
+  @Test
+  void silenceOrACancelWhileSecuringTheConnectionSendsNothing() throws Exception {
+    try (var mute = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
+      var destination =
+          OutboundDestination.provider(
+              new OutboundOrigin("https", REGISTER, mute.getLocalPort()), Set.of(), "test", null);
+      var request =
+          ClassicRequestBuilder.get("https://register.example:" + mute.getLocalPort() + "/");
+      OutboundFailure silent = fails(http(BRISK).exchange(destination, recorded), request.build());
+      assertEquals(Reason.SILENT, silent.reason());
+      assertFalse(silent.mayHaveBeenSent());
+
+      var exchange = http(PATIENT).exchange(destination, recorded);
+      var cancelled = CompletableFuture.supplyAsync(() -> fails(exchange, request.build()));
+      mute.accept().close();
+      try (var second = mute.accept()) {
+        assertTrue(second.getInputStream().read() >= 0, "the handshake has begun");
+        exchange.cancel();
+        OutboundFailure failure = cancelled.get(10, TimeUnit.SECONDS);
+        assertEquals(Reason.CANCELLED, failure.reason());
+        assertFalse(failure.mayHaveBeenSent());
+      }
+    }
+  }
+
+  @Test
+  void aCancelWhileARedirectIsBeingSavedStopsBeforeTheSecondHost() throws Exception {
+    LocalServer files = server(reply(ok("")));
+    LocalServer register =
+        server(reply(redirect(302, "https://files.example:" + files.port() + "/")));
+    var exchange = new AtomicReference<OutboundExchange>();
+    var recorder =
+        new Recorded() {
+          @Override
+          public void followingRedirect(ReplyHead redirect) {
+            exchange.get().cancel();
+          }
+        };
+    exchange.set(http(PATIENT).exchange(destination(register, files), recorder));
+    OutboundFailure failure = fails(exchange.get(), get(register, "/").build());
+    assertEquals(Reason.CANCELLED, failure.reason());
+    assertEquals(2, failure.request());
+    assertFalse(failure.mayHaveBeenSent());
+    assertEquals(0, files.connections());
   }
 
   /** Many at once: one exchange's trouble must not touch another's. */

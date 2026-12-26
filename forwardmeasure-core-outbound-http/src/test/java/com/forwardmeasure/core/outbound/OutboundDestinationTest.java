@@ -91,10 +91,14 @@ class OutboundDestinationTest {
   void nothingPrintsAKeyOrAnAddress() throws Exception {
     var key = OutboundCredential.header("X-Key", () -> "s3cret");
     var destination = OutboundDestination.provider(REGISTER, Set.of(), "test", key);
-    for (Object printed : new Object[] {key, key.read(), destination}) {
+    for (Object printed : new Object[] {key, key.read(), destination, REGISTER}) {
       assertFalse(printed.toString().contains("s3cret"), printed.toString());
       assertFalse(printed.toString().contains("register"), printed.toString());
     }
+    var unusable =
+        assertThrows(
+            IllegalArgumentException.class, () -> OutboundOrigin.parse("https://register x"));
+    assertFalse(unusable.toString().contains("register"));
     var head =
         new ReplyHead(
             302, java.util.List.of(new ReplyHead.Header("Location", "https://a?sig=x")), true);

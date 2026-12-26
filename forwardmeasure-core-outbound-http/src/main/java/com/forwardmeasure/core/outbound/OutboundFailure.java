@@ -30,7 +30,10 @@ public final class OutboundFailure extends IOException {
   public enum Reason {
     /** The request is not one this destination allows. */
     REQUEST_NOT_ALLOWED("the request is not allowed for its destination"),
-    /** The exchange has already sent its one request, or was closed. */
+    /**
+     * The exchange was used before, or was closed. This says nothing about its first request, which
+     * may have been sent: that request's own outcome does.
+     */
     ALREADY_USED("an exchange sends one request"),
     CREDENTIAL_UNAVAILABLE("the provider's key is not available"),
     HOST_NOT_FOUND("the destination's name could not be resolved"),

@@ -30,6 +30,9 @@ public interface ExchangeRecorder {
   /** The reply is a redirect that is not allowed. Nothing more is sent. */
   void redirectRefused(ReplyHead redirect) throws IOException;
 
-  /** The final headers have arrived. Called before any of the body is given to the caller. */
+  /**
+   * The final headers have arrived. Called before any of the body is given to the caller, and even
+   * when the headers contradict each other, in which case the exchange then fails.
+   */
   void answered(ReplyHead head) throws IOException;
 }

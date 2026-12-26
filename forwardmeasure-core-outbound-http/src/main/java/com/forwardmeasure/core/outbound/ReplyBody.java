@@ -33,7 +33,7 @@ final class ReplyBody extends HttpEntityWrapper {
 
   ReplyBody(HttpEntity arriving, Wire wire) throws IOException {
     super(arriving);
-    this.stream = new Arriving(arriving.getContent(), wire);
+    this.stream = new Arriving(arriving, wire);
   }
 
   @Override
@@ -61,11 +61,14 @@ final class ReplyBody extends HttpEntityWrapper {
   private static final class Arriving extends InputStream {
     private final InputStream from;
     private final Wire wire;
+    private final boolean chunked;
+    private OutboundFailure failure;
     private boolean complete;
     private boolean closed;
 
-    Arriving(InputStream from, Wire wire) {
-      this.from = from;
+    Arriving(HttpEntity arriving, Wire wire) throws IOException {
+      this.from = arriving.getContent();
+      this.chunked = arriving.isChunked();
       this.wire = wire;
     }
 
@@ -79,13 +82,21 @@ final class ReplyBody extends HttpEntityWrapper {
     public int read(byte[] buffer, int offset, int length) throws IOException {
       Objects.checkFromIndexSize(offset, length, buffer.length);
       if (closed) throw new IOException("The reply's stream is closed");
+      // The library answers "end" to the read after a failure.
+      if (failure != null) throw failure;
       if (complete) return -1;
       if (length == 0) return 0;
       int count;
       try {
         count = from.read(buffer, offset, length);
       } catch (IOException | RuntimeException broken) {
-        throw wire.failure(Reason.REPLY_BROKEN, broken);
+        failure = wire.failure(Reason.REPLY_BROKEN, broken);
+        throw failure;
+      }
+      // The last chunk ends with a line of its own, so its end comes before the connection's.
+      if (count < 0 && chunked && wire.drained()) {
+        failure = wire.failure(Reason.REPLY_BROKEN, null);
+        throw failure;
       }
       if (count < 0) {
         complete = true;

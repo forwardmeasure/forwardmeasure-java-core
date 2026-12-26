@@ -35,11 +35,14 @@ import javax.net.ssl.SSLSocketFactory;
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.HttpException;
 import org.apache.hc.core5.http.ProtocolException;
 import org.apache.hc.core5.http.config.Http1Config;
 import org.apache.hc.core5.http.impl.io.DefaultBHttpClientConnection;
+import org.apache.hc.core5.http.impl.io.DefaultHttpResponseParserFactory;
 import org.apache.hc.core5.http.impl.io.SocketHolder;
+import org.apache.hc.core5.http.io.entity.HttpEntityWrapper;
 
 /**
  * One connection that carries one request, and is never used again.
@@ -55,6 +58,9 @@ import org.apache.hc.core5.http.impl.io.SocketHolder;
  * the socket itself after some errors. Only {@link #finish} closes gently.
  */
 final class Wire {
+  /** The largest piece written under one alarm: what TLS puts in one record. */
+  private static final int PIECE = 16 * 1024;
+
   private final int number;
   private final OutboundTimeouts timeouts;
   private final ScheduledExecutorService watch;
@@ -146,30 +152,44 @@ final class Wire {
     }
   }
 
-  /** Sends the request and waits for its final reply head. The body, if any, is not read. */
+  /** Sends the request and waits for its final reply head. */
   ClassicHttpResponse send(ClassicHttpRequest request) throws OutboundFailure {
     try {
       connection.sendRequestHeader(request);
-      if (request.getEntity() != null) connection.sendRequestEntity(request);
+      if (request.getEntity() != null) {
+        request.setEntity(new WholeOrReset(request.getEntity()));
+        connection.sendRequestEntity(request);
+      }
       connection.flush();
       ClassicHttpResponse reply;
       do {
         reply = connection.receiveResponseHeader();
         // The library takes headers that broke off for whole ones. 101 agrees to an upgrade, and
         // none was asked for.
-        if (drained || reply.getCode() < 100 || reply.getCode() > 999 || reply.getCode() == 101)
+        if (drained || reply.getCode() > 999 || reply.getCode() == 101)
           throw new ProtocolException("Not a reply to this request");
       } while (reply.getCode() < 200);
       answered = true;
-      if (hasBody(request.getMethod(), reply.getCode())) connection.receiveResponseEntity(reply);
       return reply;
     } catch (HttpException | IOException | RuntimeException failed) {
-      throw failure(answered ? Reason.REPLY_BROKEN : Reason.NO_ANSWER, failed);
+      throw failure(Reason.NO_ANSWER, failed);
     }
   }
 
-  private static boolean hasBody(String method, int status) {
-    return !"HEAD".equalsIgnoreCase(method) && status != 204 && status != 304;
+  /** Gives the reply its body, as a stream that has yet to arrive. */
+  void receiveBody(ClassicHttpResponse reply) throws OutboundFailure {
+    try {
+      connection.receiveResponseEntity(reply);
+      if (reply.getEntity().getContentLength() == 0) finish();
+      else reply.setEntity(new ReplyBody(reply.getEntity(), this));
+    } catch (HttpException | IOException | RuntimeException failed) {
+      throw failure(Reason.REPLY_BROKEN, failed);
+    }
+  }
+
+  /** True once the other side has closed its half. */
+  boolean drained() {
+    return drained;
   }
 
   /** Resets the connection and says what happened, as this side knows it. */
@@ -215,21 +235,21 @@ final class Wire {
     }
   }
 
-  /** Closes gently after a complete reply. */
+  /**
+   * Closes gently after a complete reply, without waiting. TLS's own close would wait for the other
+   * side to close too, and both messages already said where they ended.
+   */
   void finish() {
     Socket held;
     synchronized (this) {
       if (ended) return;
+      ended = true;
       held = socket;
     }
-    try {
+    try (held) {
       held.setSoLinger(false, 0);
-      watched(connection::close);
-    } catch (IOException | RuntimeException closing) {
+    } catch (IOException closing) {
       // The reply was complete; how the other side takes the close changes nothing.
-    } finally {
-      // Closing twice does nothing; a close that failed half way is completed here.
-      reset(null);
     }
   }
 
@@ -252,10 +272,37 @@ final class Wire {
     }
   }
 
+  /**
+   * The library ends a chunked body properly even when the caller's stream failed half way, and the
+   * other side would act on a part as if it were the whole. The connection is reset first.
+   */
+  private final class WholeOrReset extends HttpEntityWrapper {
+    WholeOrReset(HttpEntity body) {
+      super(body);
+    }
+
+    @Override
+    public void writeTo(OutputStream out) throws IOException {
+      boolean whole = false;
+      try {
+        super.writeTo(out);
+        whole = true;
+      } finally {
+        if (!whole) reset(null);
+      }
+    }
+  }
+
   /** The library's reader and writer of messages, over a socket holder of ours. */
   private static final class Messages extends DefaultBHttpClientConnection {
+    /** The library would refuse 100 header lines, or one of 8192 bytes, that a provider sent. */
+    private static final Http1Config UNLIMITED =
+        Http1Config.custom().setMaxHeaderCount(0).setMaxLineLength(0).build();
+
     Messages() {
-      super(Http1Config.DEFAULT);
+      // The parser has a setting of its own and does not take the connection's.
+      super(
+          UNLIMITED, null, null, null, null, null, new DefaultHttpResponseParserFactory(UNLIMITED));
     }
 
     void over(SocketHolder holder) throws IOException {
@@ -302,7 +349,12 @@ final class Wire {
         public void write(byte[] bytes, int offset, int length) throws IOException {
           // Before the write: once it has begun, no one can say how much left.
           written = true;
-          watched(() -> out.write(bytes, offset, length));
+          // In pieces, so that a large body that is moving slowly is not taken for a silent one.
+          for (int sent = 0; sent < length; sent += PIECE) {
+            int from = offset + sent;
+            int count = Math.min(PIECE, length - sent);
+            watched(() -> out.write(bytes, from, count));
+          }
         }
 
         @Override

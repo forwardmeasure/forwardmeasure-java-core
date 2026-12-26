@@ -17,6 +17,7 @@
 package com.forwardmeasure.core.outbound;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -49,7 +50,13 @@ public record OutboundOrigin(String scheme, String host, int port) {
    * @throws IllegalArgumentException for anything else, such as a path or user information
    */
   public static OutboundOrigin parse(String origin) {
-    URI uri = URI.create(Objects.requireNonNull(origin, "origin"));
+    URI uri;
+    try {
+      uri = new URI(Objects.requireNonNull(origin, "origin"));
+    } catch (URISyntaxException unusable) {
+      // Without the cause, whose message repeats what was given.
+      throw new IllegalArgumentException("An origin is a scheme, a host and an optional port");
+    }
     if (uri.getRawPath() == null
         || !uri.getRawPath().isEmpty()
         || uri.getRawQuery() != null
@@ -81,5 +88,11 @@ public record OutboundOrigin(String scheme, String host, int port) {
 
   boolean defaultPort() {
     return port == (secure() ? 443 : 80);
+  }
+
+  /** Names no host, so that no log does by accident. */
+  @Override
+  public String toString() {
+    return "OutboundOrigin[" + scheme + "]";
   }
 }

@@ -118,7 +118,7 @@ final class LocalServer implements AutoCloseable {
   LocalServer(SSLContext tls, Script script) throws IOException {
     this.tls = tls;
     this.script = script;
-    this.listener = new ServerSocket(0, 50, InetAddress.getLoopbackAddress());
+    this.listener = new ServerSocket(0, 300, InetAddress.getLoopbackAddress());
     Thread.ofVirtual().start(this::accept);
   }
 
