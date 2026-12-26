@@ -56,6 +56,7 @@ public final class StreamedJson {
   private final String description;
   private final JsonStream stream;
   private final AtomicBoolean used = new AtomicBoolean();
+  private final AtomicBoolean streamClosed = new AtomicBoolean();
 
   private StreamedJson(String description, JsonStream stream) {
     this.description = Objects.requireNonNull(description, "description");
@@ -77,8 +78,8 @@ public final class StreamedJson {
 
   /** Writes the whole answer to {@code output}, piece by piece, flushing after each. */
   public void writeTo(OutputStream output) throws IOException {
-    claim();
     Objects.requireNonNull(output, "output");
+    claim();
     Counting counted = new Counting(output);
     try {
       JsonGenerator generator = MAPPER.createGenerator(counted);
@@ -96,6 +97,8 @@ public final class StreamedJson {
           counted.count,
           failure);
       throw failure;
+    } finally {
+      closeStream();
     }
   }
 
@@ -111,6 +114,16 @@ public final class StreamedJson {
   private void claim() {
     if (!used.compareAndSet(false, true)) {
       throw new IllegalStateException("The answer " + description + " was already written");
+    }
+  }
+
+  private void closeStream() {
+    if (streamClosed.compareAndSet(false, true) && stream instanceof AutoCloseable closeable) {
+      try {
+        closeable.close();
+      } catch (Exception failure) {
+        LOG.warn("Closing streamed answer {} failed", description, failure);
+      }
     }
   }
 
@@ -189,9 +202,13 @@ public final class StreamedJson {
         try {
           more = stream.writeNext(generator);
           generator.flush();
-          if (!more) complete(generator);
+          if (!more) {
+            complete(generator);
+            closeStream();
+          }
         } catch (IOException | RuntimeException | Error failure) {
           more = false;
+          closeStream();
           LOG.error(
               "The answer {} was cut short after {} bytes: writing it failed",
               description,
@@ -217,6 +234,7 @@ public final class StreamedJson {
       closed = true;
       more = false;
       piece.reset();
+      closeStream();
     }
   }
 

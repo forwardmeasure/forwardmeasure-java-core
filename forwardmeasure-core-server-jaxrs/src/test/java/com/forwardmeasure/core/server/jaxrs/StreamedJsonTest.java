@@ -26,6 +26,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 /** An answer written piece by piece: one piece in memory, never the whole answer. */
@@ -194,5 +195,90 @@ class StreamedJsonTest {
     writer.writeTo(answer, StreamedJson.class, null, null, null, null, sent);
 
     assertEquals(whole(2), sent.toString(StandardCharsets.UTF_8));
+  }
+
+  private static final class CloseablePages implements JsonStream, AutoCloseable {
+    private final Pages delegate;
+    private final AtomicInteger closeCount;
+    private final boolean failOnSecondPage;
+    private int calls;
+
+    CloseablePages(
+        int pages, AtomicInteger closeCount, boolean failOnSecondPage, ByteArrayOutputStream sent) {
+      this.delegate = new Pages(pages, new ArrayList<>(), sent);
+      this.closeCount = closeCount;
+      this.failOnSecondPage = failOnSecondPage;
+    }
+
+    @Override
+    public boolean writeNext(JsonGenerator generator) throws IOException {
+      if (failOnSecondPage && calls++ == 1) {
+        throw new IOException("simulated mid-stream failure");
+      }
+      return delegate.writeNext(generator);
+    }
+
+    @Override
+    public void close() {
+      closeCount.incrementAndGet();
+    }
+  }
+
+  @Test
+  void closingPartialPulledStreamClosesUnderlyingAutoCloseableStreamImmediately()
+      throws IOException {
+    AtomicInteger closeCount = new AtomicInteger();
+    ByteArrayOutputStream sent = new ByteArrayOutputStream();
+    StreamedJson answer =
+        StreamedJson.of("partial", new CloseablePages(3, closeCount, false, sent));
+
+    InputStream body = answer.open();
+    assertTrue(body.read() >= 0);
+    assertEquals(0, closeCount.get(), "stream must remain open while reader is still pulling");
+    body.close();
+    assertEquals(1, closeCount.get(), "closing partial InputStream must close JsonStream at once");
+    body.close();
+    assertEquals(1, closeCount.get(), "repeated close must remain idempotent");
+  }
+
+  @Test
+  void completedAndFailedStreamsCloseUnderlyingAutoCloseableStreamOnce() throws IOException {
+    AtomicInteger fullPullCloses = new AtomicInteger();
+    try (InputStream body =
+        StreamedJson.of(
+                "full-pull",
+                new CloseablePages(2, fullPullCloses, false, new ByteArrayOutputStream()))
+            .open()) {
+      body.readAllBytes();
+      assertEquals(1, fullPullCloses.get(), "EOF must close JsonStream immediately");
+    }
+    assertEquals(
+        1, fullPullCloses.get(), "try-with-resources close after EOF must not double-close");
+
+    AtomicInteger writeToCloses = new AtomicInteger();
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    StreamedJson.of("writeTo", new CloseablePages(2, writeToCloses, false, out)).writeTo(out);
+    assertEquals(1, writeToCloses.get());
+
+    AtomicInteger writeToFailCloses = new AtomicInteger();
+    assertThrows(
+        IOException.class,
+        () ->
+            StreamedJson.of(
+                    "writeTo-fail",
+                    new CloseablePages(2, writeToFailCloses, true, new ByteArrayOutputStream()))
+                .writeTo(new ByteArrayOutputStream()));
+    assertEquals(1, writeToFailCloses.get());
+
+    AtomicInteger pullFailCloses = new AtomicInteger();
+    try (InputStream body =
+        StreamedJson.of(
+                "pull-fail",
+                new CloseablePages(2, pullFailCloses, true, new ByteArrayOutputStream()))
+            .open()) {
+      assertThrows(IOException.class, body::readAllBytes);
+      assertEquals(1, pullFailCloses.get());
+    }
+    assertEquals(1, pullFailCloses.get());
   }
 }
