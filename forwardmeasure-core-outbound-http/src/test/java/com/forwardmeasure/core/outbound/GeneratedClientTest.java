@@ -201,6 +201,40 @@ class GeneratedClientTest {
     assertEquals(LocalServer.End.RESET, server.awaitEnd());
   }
 
+  /**
+   * The client every other caller uses, whose own close reads a reply to its end, for ever if the
+   * server stops sending.
+   */
+  @Test
+  void closingARawReplyOfTheDefaultClientDoesNotReadTheRest() throws Exception {
+    var server =
+        new LocalServer(
+            null,
+            connection -> {
+              if (connection.head.contains("/rest/")) {
+                reply(200, "application/json", "{}").run(connection);
+                return;
+              }
+              connection.send("HTTP/1.1 200 OK\nContent-Length: 1000000000\n\npart");
+              connection.readToEnd();
+            });
+    opened.add(server);
+    var client = new ApiClient().setBasePath("http://127.0.0.1:" + server.port());
+    opened.add(0, client.getHttpClient());
+    var api = new DefaultApi(client);
+    api.listOfficersRaw("1", null, Map.of()).close();
+    // The rest is never sent, so the connection ends only if the client gives it up.
+    server.awaitEnd();
+    assertEquals(200, statusOf(api.listOfficersRaw("rest", null, Map.of())));
+  }
+
+  private static int statusOf(ApiClient.RawResponse raw) throws IOException {
+    try (raw) {
+      raw.body().readAllBytes();
+      return raw.statusCode();
+    }
+  }
+
   @Test
   void theRawMethodSendsWhatTheExistingOneSends() throws Exception {
     LocalServer server = server(reply(200, "application/json", "{}"));

@@ -34,20 +34,24 @@
       return body;
     }
 
-    /** Ends the reply. What has not been read is not waited for. */
+    /** Ends the reply. When some of it has not been read, its connection is dropped instead of being read to the end. */
     @Override
     public void close() throws IOException {
-      response.close();
+      response.close(org.apache.hc.core5.io.CloseMode.IMMEDIATE);
     }
   }
 
-  /** Reads one JSON value from a stream as {@code type}, without holding its text. The caller closes the stream. */
+  /**
+   * Reads one JSON value from a stream as {@code type}, without holding its text. The caller closes the stream.
+   * With Jackson 3, JSON that cannot be read is its unchecked JacksonException, here and in readElements.
+   */
   public <T> T read(InputStream json, TypeReference<T> type) throws IOException {
     return objectMapper.readValue(json, type);
   }
 
   /**
    * Reads the elements of one array inside a JSON document, one at a time as the caller asks for them.
+   * Nothing after the array is read, so a document cut off there is not noticed: check its length or digest first.
    *
    * @param collection where the array is, as a JSON Pointer such as {@code /items}
    * @throws IOException also when the document has no array there, which is not the same as an empty one

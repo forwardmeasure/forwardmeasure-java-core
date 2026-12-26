@@ -196,6 +196,46 @@ class JavaTemplateSyncTest {
           + "    apiClient.invokeAPI(\n"
           + "    {{/returnType}}\n";
 
+  /** What we add: the raw method, the reader, and the signature of the method all of them call. */
+  private static final String OPERATION_ADDITIONS =
+      "    {{#returnType}}return"
+          + " {{/returnType}}this.{{operationId}}Call({{#allParams}}{{paramName}},"
+          + " {{/allParams}}additionalHeaders, {{#returnType}}new TypeReference<{{{returnType}}}>()"
+          + " {}{{/returnType}}{{^returnType}}null{{/returnType}});\n"
+          + "  }\n"
+          + "\n"
+          + "  /**\n"
+          + "   * As {@code {{operationId}}}, but returns the reply as it arrives, whatever its"
+          + " status: its status, headers and\n"
+          + "   * open body. An error status is a reply here, not an exception. Close it when"
+          + " done.\n"
+          + "   */\n"
+          + "  {{#isDeprecated}}\n"
+          + "  @Deprecated\n"
+          + "  {{/isDeprecated}}\n"
+          + "  public ApiClient.RawResponse"
+          + " {{operationId}}Raw({{#allParams}}{{>nullable_var_annotations}} {{{dataType}}}"
+          + " {{paramName}}, {{/allParams}}Map<String, String> additionalHeaders) throws"
+          + " ApiException {\n"
+          + "    return this.{{operationId}}Call({{#allParams}}{{paramName}},"
+          + " {{/allParams}}additionalHeaders, new TypeReference<ApiClient.RawResponse>() {});\n"
+          + "  }\n"
+          + "\n"
+          + "  {{#returnType}}\n"
+          + "  {{^isResponseFile}}\n"
+          + "  /** Reads what {@code {{operationId}}} returns from a JSON reply body, without"
+          + " holding its text. */\n"
+          + "  public {{{returnType}}} {{operationId}}Read(java.io.InputStream reply) throws"
+          + " java.io.IOException {\n"
+          + "    return apiClient.read(reply, new TypeReference<{{{returnType}}}>() {});\n"
+          + "  }\n"
+          + "\n"
+          + "  {{/isResponseFile}}\n"
+          + "  {{/returnType}}\n"
+          + "  private <T> T {{operationId}}Call({{#allParams}}{{>nullable_var_annotations}}"
+          + " {{{dataType}}} {{paramName}}, {{/allParams}}Map<String, String> additionalHeaders,"
+          + " TypeReference<T> localVarReturnType) throws ApiException {\n";
+
   private static final String OPERATION_RETURN_TYPE =
       "       "
           + " {{#returnType}}localVarReturnType{{/returnType}}{{^returnType}}null{{/returnType}}\n";
@@ -356,11 +396,8 @@ class JavaTemplateSyncTest {
   void ourOperationsAreUpstreamsButForTheRawMethodAndTheReader() throws Exception {
     String upstream = read(UPSTREAM + "api.mustache");
     String ours = body(read(OURS + "api.mustache"));
-    String delegate = "    {{#returnType}}return {{/returnType}}this.{{operationId}}Call(";
-    String shared = "  private <T> T {{operationId}}Call(";
-    int from = ours.indexOf(delegate);
-    int to = ours.indexOf("{\n", ours.indexOf(shared)) + 2;
-    String restored = ours.substring(0, from) + ours.substring(to);
+    assertEquals(1, ours.split(Pattern.quote(OPERATION_ADDITIONS), -1).length - 1);
+    String restored = ours.replace(OPERATION_ADDITIONS, "");
     for (String fragment : new String[] {OPERATION_CALL, OPERATION_RETURN_TYPE})
       assertEquals(1, upstream.split(Pattern.quote(fragment), -1).length - 1, fragment);
     assertEquals(
