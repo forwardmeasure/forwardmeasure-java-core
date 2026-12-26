@@ -13,9 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Reviewed corrections to companies-house.openapi.json, seen in real replies on 26 December 2026
-# except the words of a resolution and an associated filing, which follow the filing's own. Applied by forwardmeasure-platform-openapi-overlay before a client is generated. An action
-# that no longer finds its node fails the build.
+# Corrections to errors in Companies House's published specification, applied to the copy in
+# companies-house.openapi.json. Not issued or endorsed by Companies House. Each was seen in real
+# replies on 26 December 2026, except the words of a resolution and an associated filing, which
+# follow the filing's own. forwardmeasure-platform-openapi-overlay applies them before a client is
+# generated; an action that no longer finds its node fails the build.
 overlay: 1.0.0
 info:
   title: Companies House corrections seen in real replies

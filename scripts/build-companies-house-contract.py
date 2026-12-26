@@ -49,6 +49,14 @@ PUBLISHED = (
 )
 INDEX = "spec/swagger.json"
 
+NOTE = (
+    "A corrected copy, not the original. Companies House's published specification has errors that"
+    " stop clients from being generated or real replies from being read. This version fixes them for"
+    " the operations it includes. It is not issued or endorsed by Companies House, whose"
+    " specification is Crown copyright and is at"
+    " https://developer-specs.company-information.service.gov.uk/ ."
+)
+
 PSC = "/company/{company_number}/persons-with-significant-control"
 # Every operation taken, and the name it is given: the published files name none.
 OPERATIONS = {
@@ -285,9 +293,9 @@ class Contract:
         return {
             "openapi": "3.1.0",
             "info": {
-                "title": "Companies House Public Data API, the read operations ForwardMeasure uses",
+                "title": "Companies House Public Data API, corrected by ForwardMeasure",
                 "version": self.files[INDEX]["info"]["version"],
-                "description": "Built by scripts/build-companies-house-contract.py. Do not edit.",
+                "description": NOTE + " Built by scripts/build-companies-house-contract.py. Do not edit.",
             },
             "servers": [{"url": "https://api.company-information.service.gov.uk"}],
             "security": [{"key": []}],
@@ -319,7 +327,7 @@ def outputs(files, retrieved):
     provenance = {
         "companies-house.openapi.json": {
             "author": "Companies House; joined and repaired by scripts/build-companies-house-contract.py",
-            "description": "The read operations of the Public Data API that ForwardMeasure uses.",
+            "description": NOTE,
             "documentation": "https://developer-specs.company-information.service.gov.uk/",
             "sha256": digest(built.encode()),
             "repairs": dict(sorted(contract.repairs.items())),

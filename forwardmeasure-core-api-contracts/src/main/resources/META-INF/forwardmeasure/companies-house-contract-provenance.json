@@ -1,9 +1,9 @@
 {
   "companies-house.openapi.json": {
     "author": "Companies House; joined and repaired by scripts/build-companies-house-contract.py",
-    "description": "The read operations of the Public Data API that ForwardMeasure uses.",
+    "description": "A corrected copy, not the original. Companies House's published specification has errors that stop clients from being generated or real replies from being read. This version fixes them for the operations it includes. It is not issued or endorsed by Companies House, whose specification is Crown copyright and is at https://developer-specs.company-information.service.gov.uk/ .",
     "documentation": "https://developer-specs.company-information.service.gov.uk/",
-    "sha256": "02e98a5866cc02e1883324257e5622f2c96477089b7894842824e056b4fce7ff",
+    "sha256": "744cb58d6b33d666b59c8a3a3070be07f7989ade5402664870f7cdad10beee63",
     "repairs": {
       "array that does not say of what: strings": 6,
       "closed list of values kept as a note": 48,
