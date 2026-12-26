@@ -8,6 +8,7 @@ Apache-2.0 core shared Java libraries extracted from `forwardmeasure-platform` s
 - `forwardmeasure-core-typed-data` — `@PassThrough` and ArchUnit typed-data/JSON naming rules
 - `forwardmeasure-core-identifiers` — DID, DID URL, and `TenantId` value types
 - `forwardmeasure-core-dependency-retry` — shared retry/backoff policy and helper
+- `forwardmeasure-core-outbound-http` — one request to one approved destination: exact host, checked addresses, no key on a redirect, no retry
 - `forwardmeasure-core-api-contracts` — RFC 9457 Problem, `EntityKind`, and shared API contracts
 - `forwardmeasure-core-server-jaxrs` — shared JAX-RS server filters and problem mapping
 - `forwardmeasure-core-netty-http`, `forwardmeasure-core-quarkus-http`, `forwardmeasure-core-spring-http`, `forwardmeasure-core-micronaut-http` — HTTP client/server bindings

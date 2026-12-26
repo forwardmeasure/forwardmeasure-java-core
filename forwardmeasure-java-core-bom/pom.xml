@@ -47,6 +47,11 @@
       </dependency>
       <dependency>
         <groupId>com.forwardmeasure.core</groupId>
+        <artifactId>forwardmeasure-core-outbound-http</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.forwardmeasure.core</groupId>
         <artifactId>forwardmeasure-core-api-contracts</artifactId>
         <version>${project.version}</version>
       </dependency>
