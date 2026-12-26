@@ -1,0 +1,3917 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Companies House Public Data API, the read operations ForwardMeasure uses",
+    "version": "1.0.0",
+    "description": "Built by scripts/build-companies-house-contract.py. Do not edit."
+  },
+  "servers": [
+    {
+      "url": "https://api.company-information.service.gov.uk"
+    }
+  ],
+  "security": [
+    {
+      "key": []
+    }
+  ],
+  "paths": {
+    "/company/{company_number}": {
+      "get": {
+        "operationId": "getCompanyProfile",
+        "summary": "Company profile",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the basic information to return."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "readCompanyProfile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyProfileCompanyProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/officers": {
+      "get": {
+        "operationId": "listCompanyOfficers",
+        "summary": "Company Officers",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the officer list being requested."
+          },
+          {
+            "name": "items_per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The number of officers to return per page."
+          },
+          {
+            "name": "register_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The register_type determines which officer type is returned for the registers view.The register_type field will only work if registers_view is set to true"
+          },
+          {
+            "name": "register_view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Display register specific information. If given register is held at Companies House, registers_view set to true and correct register_type specified, only active officers will be returned. Defaults to false"
+          },
+          {
+            "name": "start_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The offset into the entire result set that this page starts."
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The field by which to order the result set."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List the company officers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyOfficerListOfficerList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/officers/{officer_id}/appointments": {
+      "get": {
+        "operationId": "listOfficerAppointments",
+        "summary": "Officer Appointment List",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "officer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The officer id of the appointment list being requested."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Use “active” to return only active appointments."
+          },
+          {
+            "name": "items_per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The number of appointments to return per page."
+          },
+          {
+            "name": "start_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the items_per_page parameter."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List the officer appointments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficerAppointmentListAppointmentList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/filing-history": {
+      "get": {
+        "operationId": "listFilingHistory",
+        "summary": "filingHistoryList resource",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "One or more comma-separated categories to filter by (inclusive)."
+          },
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number that the filing history is required for."
+          },
+          {
+            "name": "items_per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The number of filing history items to return per page."
+          },
+          {
+            "name": "start_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The index into the entire result set that this result page starts."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filing history items resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilingHistoryFilingHistoryList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/filing-history/{transaction_id}": {
+      "get": {
+        "operationId": "getFiling",
+        "summary": "filingHistoryItem resource",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number that the single filing is required for."
+          },
+          {
+            "name": "transaction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The transaction id that the filing history is required for."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filing history items resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilingHistoryFilingHistoryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/exemptions": {
+      "get": {
+        "operationId": "getExemptions",
+        "summary": "getExemptions",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number that the exemptions list is required for."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExemptionsCompanyExemptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/search/companies": {
+      "get": {
+        "operationId": "searchCompanies",
+        "summary": "Search companies",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The term being searched for."
+          },
+          {
+            "name": "items_per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The number of search results to return per page."
+          },
+          {
+            "name": "start_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The index of the first result item to return."
+          },
+          {
+            "name": "restrictions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Enumerable options to restrict search results. Space separate multiple restriction options to combine functionality. For a \"company name availability\" search use \"active-companies legally-equivalent-company-name\" together."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchCompanySearch"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control": {
+      "get": {
+        "operationId": "listPersonsWithSignificantControl",
+        "summary": "List the company persons with significant control",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the persons with significant control list being requested."
+          },
+          {
+            "name": "items_per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The number of persons with significant control to return per page."
+          },
+          {
+            "name": "start_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The offset into the entire result set that this page starts."
+          },
+          {
+            "name": "register_view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Display register specific information. If register is held at Companies House and register_view is set to true, only PSCs which are active or were terminated during election period are shown. Accepted values are: -`true`  \n -`false`  \n Defaults to false."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "readCompanyProfile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control-statements": {
+      "get": {
+        "operationId": "listPscStatements",
+        "summary": "List the company persons with significant control statements",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the persons with significant control statements list being requested."
+          },
+          {
+            "name": "items_per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The id of the legal person with significant control details being requested."
+          },
+          {
+            "name": "start_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The offset into the entire result set that this page starts."
+          },
+          {
+            "name": "register_view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Display register specific information. If register is held at Companies House and register_view is set to true, only statements which are active or were withdrawn during election period are shown. Accepted values are: -`true`  \n -`false`  \n Defaults to false."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CompanyPSCStatements resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsStatementList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control-statements/{statement_id}": {
+      "get": {
+        "operationId": "getPscStatement",
+        "summary": "Get the person with significant control statement",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the persons with significant control statements list being requested."
+          },
+          {
+            "name": "statement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The id of the person with significant control statement details being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PSCStatement resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsStatement"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control/corporate-entity/{notification_id}": {
+      "get": {
+        "operationId": "getCorporateEntityPsc",
+        "summary": "Get the corporate entity with significant control notification",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the corporate entity with significant control details being requested."
+          },
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The notification id of the corporate entity with significant control notification being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CorporateEntityPSC resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsCorporateEntity"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control/corporate-entity-beneficial-owner/{notification_id}": {
+      "get": {
+        "operationId": "getCorporateEntityBeneficialOwner",
+        "summary": "Get the corporate entity beneficial owner notification",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the corporate entity beneficial owner details being requested."
+          },
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The notification id of the corporate entity beneficial owner notification being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CorporateEntityBO resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsCorporateEntityBeneficialOwner"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control/individual/{notification_id}": {
+      "get": {
+        "operationId": "getIndividualPsc",
+        "summary": "Get the individual person with significant control notification",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the person with significant control details being requested."
+          },
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The notification id of the person with significant control notification being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IndividualPSC resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsIndividual"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control/individual-beneficial-owner/{notification_id}": {
+      "get": {
+        "operationId": "getIndividualBeneficialOwner",
+        "summary": "Get the individual beneficial owner notification",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the individual beneficial owner details being requested."
+          },
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The notification id of the individual beneficial owner notification being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IndividualBO resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsIndividualBeneficialOwner"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control/legal-person/{notification_id}": {
+      "get": {
+        "operationId": "getLegalPersonPsc",
+        "summary": "Get the legal person with significant control notification",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the legal person with significant control details being requested."
+          },
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The notification id of the legal person with significant control notification being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "LegalPersonPSC resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsLegalPerson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control/legal-person-beneficial-owner/{notification_id}": {
+      "get": {
+        "operationId": "getLegalPersonBeneficialOwner",
+        "summary": "Get the legal person beneficial owner notification",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the legal person beneficial owner details being requested."
+          },
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The notification id of the legal person beneficial owner notification being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "LegalPersonBO resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsLegalPersonBeneficialOwner"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control/super-secure/{super_secure_id}": {
+      "get": {
+        "operationId": "getSuperSecurePsc",
+        "summary": "Get the super secure person with significant control",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the super secure person with significant control details being requested."
+          },
+          {
+            "name": "super_secure_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The id of the super secure person with significant control details being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SuperSecurePSC resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsSuperSecure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/company/{company_number}/persons-with-significant-control/super-secure-beneficial-owner/{super_secure_id}": {
+      "get": {
+        "operationId": "getSuperSecureBeneficialOwner",
+        "summary": "Get the super secure beneficial owner",
+        "tags": [
+          "CompaniesHouse"
+        ],
+        "parameters": [
+          {
+            "name": "company_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The company number of the super secure beneficial owner details being requested."
+          },
+          {
+            "name": "super_secure_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The id of the super secure beneficial owner details being requested."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SuperSecureBO resource returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PscModelsSuperSecureBeneficialOwner"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "The API key as the user name, with no password."
+      }
+    },
+    "schemas": {
+      "CompanyProfileCompanyProfile": {
+        "title": "companyProfile",
+        "properties": {
+          "accounts": {
+            "$ref": "#/components/schemas/CompanyProfileAccountsInformation"
+          },
+          "annual_return": {
+            "$ref": "#/components/schemas/CompanyProfileAnnualReturnInformation"
+          },
+          "can_file": {
+            "description": "Flag indicating whether this company can file.",
+            "type": "boolean"
+          },
+          "confirmation_statement": {
+            "$ref": "#/components/schemas/CompanyProfileConfirmationOfStatementInformation"
+          },
+          "company_name": {
+            "description": "The name of the company.",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "description": "The jurisdiction specifies the political body responsible for the company.",
+            "type": "string",
+            "x-published-values": [
+              "england-wales",
+              "wales",
+              "scotland",
+              "northern-ireland",
+              "european-union",
+              "united-kingdom",
+              "england",
+              "noneu"
+            ]
+          },
+          "company_number": {
+            "description": "The number of the company.",
+            "type": "string"
+          },
+          "date_of_creation": {
+            "description": "The date when the company was created.",
+            "type": "string",
+            "format": "date"
+          },
+          "date_of_cessation": {
+            "description": "The date which the company was converted/closed, dissolved or removed. Please refer to company status to determine which.",
+            "type": "string",
+            "format": "date"
+          },
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "has_been_liquidated": {
+            "description": "Deprecated. Please use links.insolvency",
+            "type": "boolean"
+          },
+          "has_charges": {
+            "description": "Deprecated. Please use links.charges",
+            "type": "boolean"
+          },
+          "is_community_interest_company": {
+            "description": "Deprecated. Please use subtype",
+            "type": "boolean"
+          },
+          "subtype": {
+            "description": "The subtype of the company. Possible values are:",
+            "x-published-values": [
+              "community-interest-company",
+              "private-fund-limited-partnership"
+            ],
+            "type": "string"
+          },
+          "partial_data_available": {
+            "description": "Returned if Companies House is not the primary source of data for this company.\nFor enumeration descriptions see partial_data_available section in the enumeration mappings (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml).",
+            "x-published-values": [
+              "full-data-available-from-financial-conduct-authority",
+              "full-data-available-from-department-of-the-economy",
+              "full-data-available-from-the-company"
+            ],
+            "type": "string"
+          },
+          "external_registration_number": {
+            "description": "The number given by an external registration body.",
+            "type": "string"
+          },
+          "foreign_company_details": {
+            "$ref": "#/components/schemas/CompanyProfileForeignCompanyDetails"
+          },
+          "last_full_members_list_date": {
+            "description": "The date of last full members list update.",
+            "type": "string",
+            "format": "date"
+          },
+          "registered_office_address": {
+            "$ref": "#/components/schemas/CompanyProfileRegisteredOfficeAddress"
+          },
+          "service_address": {
+            "$ref": "#/components/schemas/CompanyProfileServiceAddress"
+          },
+          "super_secure_managing_officer_count": {
+            "description": "The total count of super secure managing officers for a `registered-overseas-entity`.",
+            "type": "integer"
+          },
+          "sic_codes": {
+            "description": "SIC codes for this company.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "previous_company_names": {
+            "description": "The previous names of this company.",
+            "items": {
+              "$ref": "#/components/schemas/CompanyProfilePreviousCompanyNames"
+            },
+            "type": "array"
+          },
+          "corporate_annotation": {
+            "description": "A corporate level message published by Companies House about a company, or situations affecting the company, or its information.",
+            "items": {
+              "$ref": "#/components/schemas/CompanyProfileCorporateAnnotation"
+            },
+            "type": "array"
+          },
+          "company_status": {
+            "description": "The status of the company.  \n For enumeration descriptions see `company_status` section in the [enumeration mappings] (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml)  ",
+            "type": "string",
+            "x-published-values": [
+              "active",
+              "dissolved",
+              "liquidation",
+              "receivership",
+              "administration",
+              "voluntary-arrangement",
+              "converted-closed",
+              "insolvency-proceedings",
+              "registered",
+              "removed",
+              "closed",
+              "open"
+            ]
+          },
+          "company_status_detail": {
+            "description": "Extra details about the status of the company.  \n For enumeration descriptions see `company_status_detail` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/constants.yml).  ",
+            "x-published-values": [
+              "transferred-from-uk",
+              "active-proposal-to-strike-off",
+              "petition-to-restore-dissolved",
+              "transformed-to-se",
+              "converted-to-plc"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "description": "The type of the company.  \n For enumeration descriptions see `company_type` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/constants.yml)    ",
+            "x-published-values": [
+              "private-unlimited",
+              "ltd",
+              "plc",
+              "old-public-company",
+              "private-limited-guarant-nsc-limited-exemption",
+              "limited-partnership",
+              "private-limited-guarant-nsc",
+              "converted-or-closed",
+              "private-unlimited-nsc",
+              "private-limited-shares-section-30-exemption",
+              "protected-cell-company",
+              "assurance-company",
+              "oversea-company",
+              "eeig",
+              "icvc-securities",
+              "icvc-warrant",
+              "icvc-umbrella",
+              "registered-society-non-jurisdictional",
+              "industrial-and-provident-society",
+              "northern-ireland",
+              "northern-ireland-other",
+              "royal-charter",
+              "investment-company-with-variable-capital",
+              "unregistered-company",
+              "llp",
+              "other",
+              "european-public-limited-liability-company-se",
+              "uk-establishment",
+              "scottish-partnership",
+              "charitable-incorporated-organisation",
+              "scottish-charitable-incorporated-organisation",
+              "further-education-or-sixth-form-college-corporation",
+              "registered-overseas-entity"
+            ],
+            "type": "string"
+          },
+          "has_insolvency_history": {
+            "description": "Deprecated. Please use links.insolvency",
+            "type": "boolean"
+          },
+          "undeliverable_registered_office_address": {
+            "description": "Flag indicating whether post can be delivered to the registered office.",
+            "type": "boolean"
+          },
+          "registered_office_is_in_dispute": {
+            "description": "Flag indicating registered office address as been replaced.",
+            "type": "boolean"
+          },
+          "branch_company_details": {
+            "description": "UK branch of a foreign company.",
+            "items": {
+              "$ref": "#/components/schemas/CompanyProfileBranchCompanyDetails"
+            }
+          },
+          "links": {
+            "$ref": "#/components/schemas/CompanyProfileLinksType"
+          }
+        }
+      },
+      "CompanyProfileAccountsInformation": {
+        "title": "accountsInformation",
+        "type": "object",
+        "properties": {
+          "accounting_reference_date": {
+            "$ref": "#/components/schemas/CompanyProfileAccountingReferenceDate"
+          },
+          "last_accounts": {
+            "$ref": "#/components/schemas/CompanyProfileLastAccounts"
+          },
+          "next_due": {
+            "description": "Deprecated. Please use accounts.next_accounts.due_on",
+            "type": "string",
+            "format": "date"
+          },
+          "next_made_up_to": {
+            "description": "Deprecated. Please use accounts.next_accounts.period_end_on",
+            "type": "string",
+            "format": "date"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Deprecated. Please use accounts.next_accounts.overdue"
+          },
+          "next_accounts": {
+            "$ref": "#/components/schemas/CompanyProfileNextAccounts"
+          }
+        }
+      },
+      "CompanyProfileAccountingReferenceDate": {
+        "title": "accountingReferenceDate",
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "description": "The Accounting Reference Date (ARD) day."
+          },
+          "month": {
+            "type": "integer",
+            "description": "The Accounting Reference Date (ARD) month."
+          }
+        }
+      },
+      "CompanyProfileLastAccounts": {
+        "title": "lastAccounts",
+        "properties": {
+          "made_up_to": {
+            "type": "string",
+            "format": "date",
+            "description": "Deprecated. Please use accounts.last_accounts.period_end_on"
+          },
+          "period_end_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the most recently filed accounting period."
+          },
+          "period_start_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the most recently filed accounting period."
+          },
+          "type": {
+            "description": "The type of the last company accounts filed.  \n For enumeration descriptions see `account_type` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/constants.yml).    ",
+            "x-published-values": [
+              "null",
+              "full",
+              "small",
+              "medium",
+              "group",
+              "dormant",
+              "interim",
+              "initial",
+              "total-exemption-full",
+              "total-exemption-small",
+              "partial-exemption",
+              "audit-exemption-subsidiary",
+              "filing-exemption-subsidiary",
+              "micro-entity",
+              "no-accounts-type-available",
+              "audited-abridged",
+              "unaudited-abridged"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "CompanyProfileNextAccounts": {
+        "title": "nextAccounts",
+        "type": "object",
+        "properties": {
+          "due_on": {
+            "description": "The date the next company accounts are due",
+            "type": "string",
+            "format": "date"
+          },
+          "overdue": {
+            "description": "Flag indicating if the company accounts are overdue.",
+            "type": "boolean"
+          },
+          "period_end_on": {
+            "description": "The last day of the next accounting period to be filed.",
+            "type": "string",
+            "format": "date"
+          },
+          "period_start_on": {
+            "description": "The first day of the next accounting period to be filed.",
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "CompanyProfileAnnualReturnInformation": {
+        "title": "annualReturnInformation",
+        "type": "object",
+        "properties": {
+          "last_made_up_to": {
+            "description": "The date the last annual return was made up to.",
+            "type": "string",
+            "format": "date"
+          },
+          "next_due": {
+            "description": "The date the next annual return is due. This member will only be returned if a confirmation statement has not been filed and the date is before 28th July 2016, otherwise refer to `confirmation_statement.next_due`",
+            "type": "string",
+            "format": "date"
+          },
+          "next_made_up_to": {
+            "description": "The date the next annual return should be made up to. This member will only be returned if a confirmation statement has not been filed and the date is before 30th July 2016, otherwise refer to `confirmation_statement.next_made_up_to`",
+            "type": "string",
+            "format": "date"
+          },
+          "overdue": {
+            "description": "Flag indicating if the annual return is overdue.",
+            "type": "boolean"
+          }
+        }
+      },
+      "CompanyProfileConfirmationOfStatementInformation": {
+        "title": "confirmationOfStatementInformation",
+        "properties": {
+          "last_made_up_to": {
+            "description": "The date to which the company last made a confirmation statement.",
+            "type": "string",
+            "format": "date"
+          },
+          "next_due": {
+            "description": "The date by which the next confimation statement must be received.",
+            "type": "string",
+            "format": "date"
+          },
+          "next_made_up_to": {
+            "description": "The date to which the company must next make a confirmation statement.",
+            "type": "string",
+            "format": "date"
+          },
+          "overdue": {
+            "description": "Flag indicating if the confirmation statement is overdue",
+            "type": "boolean"
+          }
+        }
+      },
+      "CompanyProfileForeignCompanyDetails": {
+        "title": "foreignCompanyDetails",
+        "properties": {
+          "originating_registry": {
+            "$ref": "#/components/schemas/CompanyProfileOriginatingRegistry"
+          },
+          "registration_number": {
+            "description": "Registration number in company of incorporation.",
+            "type": "string"
+          },
+          "governed_by": {
+            "description": "Law governing the company in country of incorporation.",
+            "type": "string"
+          },
+          "company_type": {
+            "description": "Legal form of the company in the country of incorporation.",
+            "type": "string"
+          },
+          "is_a_credit_finance_institution": {
+            "description": "Is it a financial or credit institution.",
+            "type": "boolean"
+          },
+          "accounts": {
+            "$ref": "#/components/schemas/CompanyProfileAccountInformation"
+          },
+          "business_activity": {
+            "description": "Type of business undertaken by the company.",
+            "type": "string"
+          },
+          "accounting_requirement": {
+            "$ref": "#/components/schemas/CompanyProfileAccountsRequired"
+          }
+        }
+      },
+      "CompanyProfileOriginatingRegistry": {
+        "title": "originatingRegistry",
+        "properties": {
+          "country": {
+            "description": "Country in which company was incorporated.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Identity of register in country of incorporation.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyProfileAccountInformation": {
+        "title": "accountInformation",
+        "properties": {
+          "account_period_from:": {
+            "$ref": "#/components/schemas/CompanyProfileAccountPeriodFrom"
+          },
+          "account_period_to": {
+            "$ref": "#/components/schemas/CompanyProfileAccountPeriodTo"
+          },
+          "must_file_within": {
+            "$ref": "#/components/schemas/CompanyProfileFileWithin"
+          }
+        }
+      },
+      "CompanyProfileAccountPeriodFrom": {
+        "title": "accountPeriodFrom",
+        "properties": {
+          "day": {
+            "description": "Day on which accounting period starts under parent law.",
+            "type": "integer"
+          },
+          "month": {
+            "description": "Month in which accounting period starts under parent law.",
+            "type": "integer"
+          }
+        }
+      },
+      "CompanyProfileAccountPeriodTo": {
+        "title": "accountPeriodTo",
+        "properties": {
+          "day": {
+            "description": "Day on which accounting period ends under parent law.",
+            "type": "integer"
+          },
+          "month": {
+            "description": "Month in which accounting period ends under parent law.",
+            "type": "integer"
+          }
+        }
+      },
+      "CompanyProfileFileWithin": {
+        "title": "fileWithin",
+        "properties": {
+          "months": {
+            "description": "Number of months within which to file.",
+            "type": "integer"
+          }
+        }
+      },
+      "CompanyProfileAccountsRequired": {
+        "title": "accountsRequired",
+        "properties": {
+          "foreign_account_type": {
+            "description": "Type of accounting requirement that applies.  \n For enumeration descriptions see `foreign_account_type` section in the [enumeration mappings] (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml).  ",
+            "x-published-values": [
+              "accounting-requirements-of-originating-country-apply",
+              "accounting-requirements-of-originating-country-do-not-apply"
+            ],
+            "type": "string"
+          },
+          "terms_of_account_publication": {
+            "description": "Describes how the publication date is derived.  \n For enumeration descriptions see `terms_of_account_publication` section in the [enumeration mappings] (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml).  ",
+            "x-published-values": [
+              "accounts-publication-date-supplied-by-company",
+              "accounting-publication-date-does-not-need-to-be-supplied-by-company",
+              "accounting-reference-date-allocated-by-companies-house"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "CompanyProfileRegisteredOfficeAddress": {
+        "title": "registeredOfficeAddress",
+        "properties": {
+          "care_of": {
+            "description": "The care of name.",
+            "type": "string"
+          },
+          "address_line_1": {
+            "description": "The first line of the address.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "The second line of the address.",
+            "type": "string"
+          },
+          "country": {
+            "description": "The country.",
+            "x-published-values": [
+              "Wales",
+              "England",
+              "Scotland",
+              "Great Britain",
+              "Not specified",
+              "United Kingdom",
+              "Northern Ireland"
+            ],
+            "type": "string"
+          },
+          "locality": {
+            "description": "The locality e.g London.",
+            "type": "string"
+          },
+          "po_box": {
+            "description": "The post-office box number.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "The postal code e.g CF14 3UZ.",
+            "type": "string"
+          },
+          "premises": {
+            "description": "The property name or number.",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region e.g Surrey.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyProfileServiceAddress": {
+        "title": "serviceAddress",
+        "properties": {
+          "care_of": {
+            "description": "The care of name.",
+            "type": "string"
+          },
+          "address_line_1": {
+            "description": "The first line of the address.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "The second line of the address.",
+            "type": "string"
+          },
+          "country": {
+            "description": "The country e.g. United Kingdom.",
+            "type": "string"
+          },
+          "locality": {
+            "description": "The locality e.g London.",
+            "type": "string"
+          },
+          "po_box": {
+            "description": "The post-office box number.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "The postal code e.g CF14 3UZ.",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region e.g Surrey.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyProfilePreviousCompanyNames": {
+        "title": "previousCompanyNames",
+        "properties": {
+          "name": {
+            "description": "The previous company name",
+            "type": "string"
+          },
+          "effective_from": {
+            "description": "The date from which the company name was effective.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date on which the company name ceased.",
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "CompanyProfileCorporateAnnotation": {
+        "title": "corporateAnnotation",
+        "properties": {
+          "created_on": {
+            "description": "The date on which the corporate annotation was created.",
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "description": "The details of a corporate annotation which has a corporate_annotation.type of “other”.",
+            "type": "string"
+          },
+          "type": {
+            "description": "The type of corporate annotation.  \n For enumeration descriptions see `corporate_annotation_type` section in the [enumeration mappings] (https://github.com/companieshouse/api-enumerations/blob/master/constants.yml).  ",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyProfileBranchCompanyDetails": {
+        "title": "branchCompanyDetails",
+        "properties": {
+          "business_activity": {
+            "description": "Type of business undertaken by the UK establishment.",
+            "type": "string"
+          },
+          "parent_company_number": {
+            "description": "Parent company number.",
+            "type": "string"
+          },
+          "parent_company_name": {
+            "description": "Parent company name.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyProfileLinksType": {
+        "title": "linksType",
+        "properties": {
+          "self": {
+            "description": "The URL of the resource.",
+            "type": "string"
+          },
+          "persons_with_significant_control": {
+            "description": "The URL of the persons with significant control list resource.",
+            "type": "string"
+          },
+          "persons_with_significant_control_statements": {
+            "description": "The URL of the persons with significant control statements list resource.",
+            "type": "string"
+          },
+          "registers": {
+            "description": "The URL of the registers resource for this company",
+            "type": "string"
+          },
+          "uk-establishments": {
+            "description": "The URL of the uk establishments list resource for this company.",
+            "type": "string"
+          },
+          "overseas": {
+            "description": "The URL of the overseas details resource for this company.",
+            "type": "string"
+          },
+          "officers": {
+            "description": "The URL of the company's officer list resource.",
+            "type": "string"
+          },
+          "insolvency": {
+            "description": "The URL of the company's insolvency list resource.",
+            "type": "string"
+          },
+          "filing_history": {
+            "description": "The URL of the company's filing history list resource.",
+            "type": "string"
+          },
+          "charges": {
+            "description": "The URL of the company's charges list resource.",
+            "type": "string"
+          },
+          "exemptions": {
+            "description": "The URL of the company's exemptions list resource.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyOfficerListOfficerList": {
+        "title": "officerList",
+        "properties": {
+          "active_count": {
+            "description": "The number of active officers in this result set.",
+            "type": "integer"
+          },
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "items": {
+            "description": "The list of officers.",
+            "items": {
+              "$ref": "#/components/schemas/CompanyOfficerListOfficerSummary"
+            },
+            "type": "array"
+          },
+          "items_per_page": {
+            "description": "The number of officers to return per page.",
+            "type": "integer"
+          },
+          "kind": {
+            "x-published-values": [
+              "officer-list"
+            ],
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/CompanyOfficerListLinkTypes"
+          },
+          "resigned_count": {
+            "description": "The number of resigned officers in this result set.",
+            "type": "integer"
+          },
+          "start_index": {
+            "description": "The offset into the entire result set that this page starts.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The total number of officers in this result set.",
+            "type": "integer"
+          }
+        }
+      },
+      "CompanyOfficerListOfficerSummary": {
+        "title": "officerSummary",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/CompanyOfficerListAddress"
+          },
+          "appointed_on": {
+            "description": "The date on which the officer was appointed. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officer.",
+            "type": "string",
+            "format": "date"
+          },
+          "contact_details": {
+            "$ref": "#/components/schemas/CompanyOfficerListContactDetails"
+          },
+          "country_of_residence": {
+            "description": "The officer's place of residence.",
+            "type": "string"
+          },
+          "date_of_birth": {
+            "$ref": "#/components/schemas/CompanyOfficerListDateOfBirth"
+          },
+          "links": {
+            "$ref": "#/components/schemas/CompanyOfficerListItemLinkTypes"
+          },
+          "name": {
+            "description": "Corporate or natural officer name.",
+            "type": "string"
+          },
+          "nationality": {
+            "description": "The officer's nationality.",
+            "type": "string"
+          },
+          "occupation": {
+            "description": "The officer's job title.",
+            "type": "string"
+          },
+          "officer_role": {
+            "x-published-values": [
+              "cic-manager",
+              "corporate-director",
+              "corporate-llp-designated-member",
+              "corporate-llp-member",
+              "corporate-manager-of-an-eeig",
+              "corporate-managing-officer",
+              "corporate-member-of-a-management-organ",
+              "corporate-member-of-a-supervisory-organ",
+              "corporate-member-of-an-administrative-organ",
+              "corporate-nominee-director",
+              "corporate-nominee-secretary",
+              "corporate-secretary",
+              "director",
+              "general-partner-in-a-limited-partnership",
+              "judicial-factor",
+              "limited-partner-in-a-limited-partnership",
+              "llp-designated-member",
+              "llp-member",
+              "manager-of-an-eeig",
+              "managing-officer",
+              "member-of-a-management-organ",
+              "member-of-a-supervisory-organ",
+              "member-of-an-administrative-organ",
+              "nominee-director",
+              "nominee-secretary",
+              "person-authorised-to-accept",
+              "person-authorised-to-represent",
+              "person-authorised-to-represent-and-accept",
+              "receiver-and-manager",
+              "secretary"
+            ],
+            "type": "string"
+          },
+          "person_number": {
+            "description": "Unique person identifier as displayed in bulk products 195, 198, 208, 209 and 216.",
+            "type": "string"
+          },
+          "principal_office_address": {
+            "$ref": "#/components/schemas/CompanyOfficerListPrincipalOfficeAddress"
+          },
+          "resigned_on": {
+            "description": "The date the officer was resigned. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officers cessation.",
+            "type": "string",
+            "format": "date"
+          },
+          "responsibilities": {
+            "description": "The responsibilities of the managing officer of a `registered-overseas-entity`.",
+            "type": "string"
+          },
+          "former_names": {
+            "description": "Former names for the officer.",
+            "items": {
+              "$ref": "#/components/schemas/CompanyOfficerListFormerNames"
+            },
+            "type": "array"
+          },
+          "identification": {
+            "$ref": "#/components/schemas/CompanyOfficerListCorporateIdent"
+          },
+          "identity_verification_details": {
+            "$ref": "#/components/schemas/OfficerChangesIdentityVerificationDetails"
+          },
+          "appointed_before": {
+            "description": "The date the officer was appointed before. Only present when the <code>is_pre_1992_appointment</code> attribute is <code>true</code>.",
+            "type": "string"
+          },
+          "etag": {
+            "description": "The Etag of the resource",
+            "type": "string"
+          },
+          "is_pre_1992_appointment": {
+            "description": "Indicator representing if the officer was appointed before their appointment date.",
+            "type": "boolean"
+          }
+        }
+      },
+      "CompanyOfficerListAddress": {
+        "title": "address",
+        "properties": {
+          "address_line_1": {
+            "description": "The first line of the address.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "The second line of the address.",
+            "type": "string"
+          },
+          "care_of": {
+            "description": "The care of name.",
+            "type": "string"
+          },
+          "country": {
+            "description": "The country e.g. United Kingdom.",
+            "type": "string"
+          },
+          "locality": {
+            "description": "The locality e.g. London.",
+            "type": "string"
+          },
+          "po_box": {
+            "description": "The post-office box number.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "The postal code e.g. CF14 3UZ.",
+            "type": "string"
+          },
+          "premises": {
+            "description": "The property name or number.",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region e.g. Surrey.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyOfficerListContactDetails": {
+        "title": "contactDetails",
+        "properties": {
+          "contact_name": {
+            "description": "The name of the contact.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyOfficerListDateOfBirth": {
+        "title": "dateOfBirth",
+        "properties": {
+          "month": {
+            "description": "The month of date of birth.",
+            "type": "integer"
+          },
+          "year": {
+            "description": "The year of date of birth.",
+            "type": "integer"
+          }
+        }
+      },
+      "CompanyOfficerListItemLinkTypes": {
+        "title": "itemLinkTypes",
+        "properties": {
+          "self": {
+            "description": "Link to this individual company officer appointment resource.",
+            "type": "string"
+          },
+          "officer": {
+            "$ref": "#/components/schemas/CompanyOfficerListOfficerLinkTypes"
+          }
+        }
+      },
+      "CompanyOfficerListOfficerLinkTypes": {
+        "title": "officerLinkTypes",
+        "properties": {
+          "appointments": {
+            "description": "Link to the officer appointment resource that this appointment is associated with.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyOfficerListPrincipalOfficeAddress": {
+        "title": "principalOfficeAddress",
+        "properties": {
+          "address_line_1": {
+            "description": "The first line of the address.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "The second line of the address.",
+            "type": "string"
+          },
+          "care_of": {
+            "description": "The care of name.",
+            "type": "string"
+          },
+          "country": {
+            "description": "The country e.g. United Kingdom.",
+            "type": "string"
+          },
+          "locality": {
+            "description": "The locality e.g. London.",
+            "type": "string"
+          },
+          "po_box": {
+            "description": "The post-office box number.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "The postal code e.g. CF14 3UZ.",
+            "type": "string"
+          },
+          "premises": {
+            "description": "The property name or number.",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region e.g. Surrey.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyOfficerListFormerNames": {
+        "title": "formerNames",
+        "properties": {
+          "forenames": {
+            "description": "Former forenames of the officer.",
+            "type": "string"
+          },
+          "surname": {
+            "description": "Former surnames of the officer.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyOfficerListCorporateIdent": {
+        "title": "corporateIdent",
+        "properties": {
+          "identification_type": {
+            "description": "The officer's identity type",
+            "x-published-values": [
+              "eea",
+              "non-eea",
+              "uk-limited-company",
+              "other-corporate-body-or-firm",
+              "registered-overseas-entity-corporate-managing-officer"
+            ],
+            "type": "string"
+          },
+          "legal_authority": {
+            "description": "The legal authority supervising the company.",
+            "type": "string"
+          },
+          "legal_form": {
+            "description": "The legal form of the company as defined by its country of registration.",
+            "type": "string"
+          },
+          "place_registered": {
+            "description": "Place registered.",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "Company registration number.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerChangesIdentityVerificationDetails": {
+        "title": "identityVerificationDetails",
+        "properties": {
+          "anti_money_laundering_supervisory_bodies": {
+            "description": "The Anti-Money Laundering supervisory bodies that the authorised corporate service provider was registered with when verifying the officer.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "appointment_verification_end_on": {
+            "description": "The date on which the identity verification statement was removed for the appointment.",
+            "type": "string",
+            "format": "date"
+          },
+          "appointment_verification_statement_due_on": {
+            "description": "The date by which an identity verification statement must be supplied for the appointment.",
+            "type": "string",
+            "format": "date"
+          },
+          "appointment_verification_start_on": {
+            "description": "The date on which the identity verification statement was supplied for the appointment.",
+            "type": "string",
+            "format": "date"
+          },
+          "authorised_corporate_service_provider_name": {
+            "description": "The name of the authorised corporate service provider that verified the identity of the officer.",
+            "type": "string"
+          },
+          "identity_verified_on": {
+            "description": "The date on which the authorised corporate service provider verified the identity of the officer.",
+            "type": "string",
+            "format": "date"
+          },
+          "preferred_name": {
+            "description": "The name provided to the authorised corporate service provider by which the officer prefers to be known.",
+            "type": "string"
+          }
+        }
+      },
+      "CompanyOfficerListLinkTypes": {
+        "title": "linkTypes",
+        "properties": {
+          "self": {
+            "description": "Link to this officer list resource.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListAppointmentList": {
+        "title": "appointmentList",
+        "properties": {
+          "date_of_birth": {
+            "$ref": "#/components/schemas/OfficerAppointmentListDateOfBirth"
+          },
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "is_corporate_officer": {
+            "description": "Indicator representing if the officer is a corporate body.",
+            "type": "boolean"
+          },
+          "items": {
+            "description": "The list of officer appointments.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfficerAppointmentListOfficerAppointmentSummary"
+            }
+          },
+          "items_per_page": {
+            "description": "The number of officer appointments to return per page.",
+            "type": "integer"
+          },
+          "kind": {
+            "x-published-values": [
+              "personal-appointment"
+            ],
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/OfficerAppointmentListOfficerLinkTypes"
+          },
+          "name": {
+            "description": "The corporate or natural officer name.",
+            "type": "string"
+          },
+          "start_index": {
+            "description": "The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the `items_per_page` parameter.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The total number of officer appointments in this result set.",
+            "type": "integer"
+          }
+        }
+      },
+      "OfficerAppointmentListDateOfBirth": {
+        "title": "dateOfBirth",
+        "properties": {
+          "month": {
+            "description": "The month the officer was born in.",
+            "type": "integer"
+          },
+          "year": {
+            "description": "The year the officer was born in.",
+            "type": "integer"
+          }
+        }
+      },
+      "OfficerAppointmentListOfficerAppointmentSummary": {
+        "title": "officerAppointmentSummary",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/OfficerAppointmentListAddress"
+          },
+          "appointed_before": {
+            "description": "The date the officer was appointed before. Only present when the `is_pre_1992_appointment` attribute is `true`.",
+            "type": "string",
+            "format": "date"
+          },
+          "appointed_on": {
+            "description": "The date on which the officer was appointed. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officer.",
+            "type": "string",
+            "format": "date"
+          },
+          "appointed_to": {
+            "$ref": "#/components/schemas/OfficerAppointmentListAppointedTo"
+          },
+          "contact_details": {
+            "$ref": "#/components/schemas/OfficerAppointmentListContactDetails"
+          },
+          "name": {
+            "description": "The full name of the officer.",
+            "type": "string"
+          },
+          "country_of_residence": {
+            "description": "The officer's place of residence.",
+            "type": "string"
+          },
+          "former_names": {
+            "description": "Former names for the officer, if there are any.",
+            "items": {
+              "$ref": "#/components/schemas/OfficerAppointmentListFormerNames"
+            },
+            "type": "array"
+          },
+          "identification": {
+            "$ref": "#/components/schemas/OfficerAppointmentListCorporateIdent"
+          },
+          "identity_verification_details": {
+            "$ref": "#/components/schemas/OfficerChangesIdentityVerificationDetails"
+          },
+          "is_pre_1992_appointment": {
+            "description": "Indicator representing if the officer was appointed before their appointment date.",
+            "type": "boolean"
+          },
+          "links": {
+            "$ref": "#/components/schemas/OfficerAppointmentListAppointmentLinkTypes"
+          },
+          "name_elements": {
+            "$ref": "#/components/schemas/OfficerAppointmentListNameElements"
+          },
+          "nationality": {
+            "description": "The officer's nationality.",
+            "type": "string"
+          },
+          "occupation": {
+            "description": "The officer's occupation.",
+            "type": "string"
+          },
+          "officer_role": {
+            "x-published-values": [
+              "cic-manager",
+              "corporate-director",
+              "corporate-llp-designated-member",
+              "corporate-llp-member",
+              "corporate-managing-officer",
+              "corporate-member-of-a-management-organ",
+              "corporate-member-of-a-supervisory-organ",
+              "corporate-member-of-an-administrative-organ",
+              "corporate-nominee-director",
+              "corporate-nominee-secretary",
+              "corporate-secretary",
+              "director",
+              "judicial-factor",
+              "llp-designated-member",
+              "llp-member",
+              "managing-officer",
+              "member-of-a-management-organ",
+              "member-of-a-supervisory-organ",
+              "member-of-an-administrative-organ",
+              "nominee-director",
+              "nominee-secretary",
+              "receiver-and-manager",
+              "secretary"
+            ],
+            "type": "string"
+          },
+          "principal_office_address": {
+            "$ref": "#/components/schemas/OfficerAppointmentListAddress"
+          },
+          "resigned_on": {
+            "description": "The date the officer was resigned. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officers cessation.",
+            "type": "string",
+            "format": "date"
+          },
+          "responsibilities": {
+            "description": "The responsibilities of the managing officer of a `registered-overseas-entity`.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListAddress": {
+        "title": "address",
+        "properties": {
+          "address_line_1": {
+            "description": "The first line of the address.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "The second line of the address.",
+            "type": "string"
+          },
+          "care_of": {
+            "description": "The care of name.",
+            "type": "string"
+          },
+          "country": {
+            "description": "The country. For example, UK.",
+            "type": "string"
+          },
+          "locality": {
+            "description": "The locality. For example London.",
+            "type": "string"
+          },
+          "po_box": {
+            "description": "The post-office box number.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "The postal code. For example CF14 3UZ.",
+            "type": "string"
+          },
+          "premises": {
+            "description": "The property name or number.",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region. For example Surrey.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListAppointedTo": {
+        "title": "appointedTo",
+        "properties": {
+          "company_name": {
+            "description": "The name of the company the officer is acting for.",
+            "type": "string"
+          },
+          "company_number": {
+            "description": "The number of the company the officer is acting for.",
+            "type": "string"
+          },
+          "company_status": {
+            "description": "The status of the company the officer is acting for.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListContactDetails": {
+        "title": "contactDetails",
+        "properties": {
+          "contact_name": {
+            "description": "The name of the contact.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListFormerNames": {
+        "title": "formerNames",
+        "properties": {
+          "forenames": {
+            "description": "Former forenames of the officer.",
+            "type": "string"
+          },
+          "surname": {
+            "description": "Former surnames of the officer.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListCorporateIdent": {
+        "title": "corporateIdent",
+        "properties": {
+          "identification_type": {
+            "description": "The officer's identity type",
+            "x-published-values": [
+              "eea",
+              "non-eea",
+              "uk-limited-company",
+              "other-corporate-body-or-firm",
+              "registered-overseas-entity-corporate-managing-officer"
+            ],
+            "type": "string"
+          },
+          "legal_authority": {
+            "description": "The legal authority supervising the company.",
+            "type": "string"
+          },
+          "legal_form": {
+            "description": "The legal form of the company as defined by its country of registration.",
+            "type": "string"
+          },
+          "place_registered": {
+            "description": "Place registered.",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "Company registration number.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListAppointmentLinkTypes": {
+        "title": "appointmentLinkTypes",
+        "properties": {
+          "company": {
+            "description": "Link to the company profile resource that this appointment is associated with.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListNameElements": {
+        "title": "nameElements",
+        "properties": {
+          "forename": {
+            "description": "The forename of the officer.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title of the officer.",
+            "type": "string"
+          },
+          "other_forenames": {
+            "description": "Other forenames of the officer.",
+            "type": "string"
+          },
+          "surname": {
+            "description": "The surname of the officer.",
+            "type": "string"
+          },
+          "honours": {
+            "description": "Honours an officer might have.",
+            "type": "string"
+          }
+        }
+      },
+      "OfficerAppointmentListOfficerLinkTypes": {
+        "title": "officerLinkTypes",
+        "properties": {
+          "self": {
+            "description": "Link to this officer appointment resource.",
+            "type": "string"
+          }
+        }
+      },
+      "FilingHistoryFilingHistoryList": {
+        "title": "filingHistoryList",
+        "properties": {
+          "filing_history_status": {
+            "description": "The status of this filing history.",
+            "type": "string",
+            "x-published-values": [
+              "filing-history-available"
+            ]
+          },
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "items": {
+            "description": "The filing history items.",
+            "items": {
+              "$ref": "#/components/schemas/FilingHistoryFilingHistoryItem"
+            },
+            "type": "array"
+          },
+          "items_per_page": {
+            "description": "The number of filing history items returned per page.",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "Indicates this resource is a filing history.",
+            "x-published-values": [
+              "filing-history"
+            ],
+            "type": "string"
+          },
+          "start_index": {
+            "description": "The index into the entire result set that this result page starts.",
+            "type": "integer"
+          },
+          "total_count": {
+            "description": "The total number of filing history items for this company.",
+            "type": "integer"
+          }
+        }
+      },
+      "FilingHistoryFilingHistoryItem": {
+        "title": "filingHistoryItem",
+        "properties": {
+          "annotations": {
+            "description": "Annotations for the filing",
+            "items": {
+              "$ref": "#/components/schemas/FilingHistoryAnnotation"
+            },
+            "type": "array"
+          },
+          "associated_filings": {
+            "description": "Any filings associated with the current item",
+            "items": {
+              "$ref": "#/components/schemas/FilingHistoryAssociatedFiling"
+            },
+            "type": "array"
+          },
+          "barcode": {
+            "description": "The barcode of the document.",
+            "type": "string"
+          },
+          "transaction_id": {
+            "description": "The transaction ID of the filing.",
+            "type": "string"
+          },
+          "category": {
+            "description": "The category of the document filed.",
+            "x-published-values": [
+              "accounts",
+              "address",
+              "annual-return",
+              "capital",
+              "change-of-name",
+              "incorporation",
+              "liquidation",
+              "miscellaneous",
+              "mortgage",
+              "officers",
+              "resolution"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "description": "The date the filing was processed.",
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "description": "A description of the filing.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/filing_history_descriptions.yml) file.",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/FilingHistoryFilingHistoryItemLinks"
+          },
+          "pages": {
+            "description": "Number of pages within the PDF document (links.document_metadata)",
+            "type": "integer"
+          },
+          "paper_filed": {
+            "description": "If true, indicates this is a paper filing.",
+            "type": "boolean"
+          },
+          "resolutions": {
+            "description": "Resolutions for the filing",
+            "items": {
+              "$ref": "#/components/schemas/FilingHistoryResolution"
+            },
+            "type": "array"
+          },
+          "subcategory": {
+            "description": "The sub-category of the document filed.",
+            "x-published-values": [
+              "resolution"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "description": "The type of filing.",
+            "type": "string"
+          }
+        }
+      },
+      "FilingHistoryAnnotation": {
+        "title": "annotation",
+        "properties": {
+          "annotation": {
+            "description": "The annotation text.",
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the annotation was added."
+          },
+          "description": {
+            "type": "string",
+            "description": "A description of the annotation.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/filing_history_descriptions.yml) file."
+          }
+        }
+      },
+      "FilingHistoryAssociatedFiling": {
+        "title": "associatedFiling",
+        "properties": {
+          "date": {
+            "description": "The date the associated filing was processed.",
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string",
+            "description": "A description of the associated filing.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/filing_history_descriptions.yml) file."
+          },
+          "type": {
+            "description": "The type of the associated filing.",
+            "type": "string"
+          }
+        }
+      },
+      "FilingHistoryFilingHistoryItemLinks": {
+        "title": "filingHistoryItemLinks",
+        "properties": {
+          "self": {
+            "description": "Link to this filing history item.",
+            "type": "string"
+          },
+          "document_metadata": {
+            "description": "Link to the document metadata associated with this filing history item. See the Document API documentation for more details.",
+            "type": "string"
+          }
+        }
+      },
+      "FilingHistoryResolution": {
+        "title": "resolution",
+        "properties": {
+          "category": {
+            "description": "The category of the resolution filed.",
+            "x-published-values": [
+              "miscellaneous"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "description": "A description of the associated filing.\n For enumeration descriptions see `description` section in the [enumeration mappings] (https://github.com/companieshouse/api-enumerations/blob/master/filing_history_descriptions.yml) file.",
+            "type": "string"
+          },
+          "document_id": {
+            "description": "The document id of the resolution.",
+            "type": "string"
+          },
+          "receive_date": {
+            "description": "The date the resolution was processed.",
+            "type": "string",
+            "format": "date"
+          },
+          "subcategory": {
+            "description": "The sub-category of the document filed.",
+            "x-published-values": [
+              "resolution"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "description": "The type of the associated filing.",
+            "type": "string"
+          }
+        }
+      },
+      "ExemptionsCompanyExemptions": {
+        "title": "companyExemptions",
+        "properties": {
+          "links": {
+            "description": "A set of URLs related to the resource, including self.",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsLinksType"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "type": "string",
+            "x-published-values": [
+              "exemptions"
+            ]
+          },
+          "etag": {
+            "type": "string",
+            "description": "The ETag of the resource."
+          },
+          "exemptions": {
+            "description": "Company exemptions information.",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsExemptions"
+            }
+          }
+        }
+      },
+      "ExemptionsLinksType": {
+        "properties": {
+          "self": {
+            "description": "The URL of this resource.",
+            "type": "string"
+          }
+        }
+      },
+      "ExemptionsExemptions": {
+        "description": "Exemptions information.",
+        "properties": {
+          "psc_exempt_as_trading_on_regulated_market": {
+            "description": "If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a regulated market other than the UK.",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnRegulatedMarketItem"
+            }
+          },
+          "psc_exempt_as_shares_admitted_on_market": {
+            "description": "If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a market listed in the Register of People with Significant Control Regulations 2016.",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsPscExemptAsSharesAdmittedOnMarketItem"
+            }
+          },
+          "psc_exempt_as_trading_on_uk_regulated_market": {
+            "description": "If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a UK regulated market.",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnUkRegualatedMarketItem"
+            }
+          },
+          "psc_exempt_as_trading_on_eu_regulated_market": {
+            "description": "If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on an EU regulated market.",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnEuRegualatedMarketItem"
+            }
+          },
+          "disclosure_transparency_rules_chapter_five_applies": {
+            "description": "If present the company has been or is exempt from keeping a PSC register, because it is a DTR issuer and the shares are admitted to trading on a regulated market.",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsDiclosureTransparencyRulesChapterFiveAppliesItem"
+            }
+          }
+        }
+      },
+      "ExemptionsPscExemptAsTradingOnRegulatedMarketItem": {
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "List of dates",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsExemptionItem"
+            }
+          },
+          "exemption_type": {
+            "description": "The exemption type.",
+            "type": "string",
+            "x-published-values": [
+              "psc-exempt-as-trading-on-regulated-market"
+            ]
+          }
+        }
+      },
+      "ExemptionsExemptionItem": {
+        "properties": {
+          "exempt_from": {
+            "description": "Exemption valid from.",
+            "type": "string",
+            "format": "date"
+          },
+          "exempt_to": {
+            "description": "Exemption valid to.",
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "ExemptionsPscExemptAsSharesAdmittedOnMarketItem": {
+        "properties": {
+          "items": {
+            "description": "List of dates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsExemptionItem"
+            }
+          },
+          "exemption_type": {
+            "description": "The exemption type.",
+            "x-published-values": [
+              "psc-exempt-as-shares-admitted-on-market"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "ExemptionsPscExemptAsTradingOnUkRegualatedMarketItem": {
+        "properties": {
+          "items": {
+            "description": "List of dates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsExemptionItem"
+            }
+          },
+          "exemption_type": {
+            "description": "The exemption type.",
+            "x-published-values": [
+              "psc-exempt-as-trading-on-uk-regulated-market"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "ExemptionsPscExemptAsTradingOnEuRegualatedMarketItem": {
+        "properties": {
+          "items": {
+            "description": "List of dates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsExemptionItem"
+            }
+          },
+          "exemption_type": {
+            "description": "The exemption type.",
+            "x-published-values": [
+              "psc-exempt-as-trading-on-eu-regulated-market"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "ExemptionsDiclosureTransparencyRulesChapterFiveAppliesItem": {
+        "properties": {
+          "items": {
+            "description": "List of exemption periods.",
+            "items": {
+              "$ref": "#/components/schemas/ExemptionsExemptionItem"
+            },
+            "type": "array"
+          },
+          "exemption_type": {
+            "description": "The exemption type.",
+            "x-published-values": [
+              "disclosure-transparency-rules-chapter-five-applies"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "SearchCompanySearch": {
+        "title": "CompanySearch",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SearchCommonSearch"
+          }
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "The type of search response returned.",
+            "x-published-values": [
+              "search#companies"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "description": "The results of the completed search.",
+            "items": {
+              "$ref": "#/components/schemas/SearchCompanySearchItems"
+            }
+          }
+        }
+      },
+      "SearchCommonSearch": {
+        "properties": {
+          "total_results": {
+            "type": "integer",
+            "description": "The number of further search results available for the current search."
+          },
+          "start_index": {
+            "type": "integer",
+            "description": "The index into the entire result set that this result page starts."
+          },
+          "items_per_page": {
+            "type": "integer",
+            "description": "The number of search items returned per page."
+          },
+          "etag": {
+            "type": "string",
+            "description": "The ETag of the resource"
+          }
+        }
+      },
+      "SearchCompanySearchItems": {
+        "title": "CompanySearchItems",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SearchCommonSearchItems"
+          }
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "The type of search result.",
+            "x-published-values": [
+              "searchresults#company"
+            ]
+          },
+          "description_identifier": {
+            "items": {
+              "type": "string",
+              "x-published-values": [
+                "incorporated-on",
+                "registered-on",
+                "formed-on",
+                "dissolved-on",
+                "converted-closed-on",
+                "closed-on",
+                "closed",
+                "first-uk-establishment-opened-on",
+                "opened-on",
+                "voluntary-arrangement",
+                "receivership",
+                "insolvency-proceedings",
+                "liquidation",
+                "administration",
+                "registered",
+                "removed"
+              ]
+            },
+            "type": "array",
+            "description": "An array of enumeration types that make up the search description. See search_descriptions_raw.yaml in api-enumerations"
+          },
+          "company_number": {
+            "type": "string",
+            "description": "The company registration / incorporation number of the company."
+          },
+          "date_of_creation": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the company was created."
+          },
+          "date_of_cessation": {
+            "type": "string",
+            "format": "date",
+            "description": "The date the company ended."
+          },
+          "company_type": {
+            "type": "string",
+            "x-published-values": [
+              "private-unlimited",
+              "ltd",
+              "plc",
+              "old-public-company",
+              "private-limited-guarant-nsc-limited-exemption",
+              "limited-partnership",
+              "private-limited-guarant-nsc",
+              "converted-or-closed",
+              "private-unlimited-nsc",
+              "private-limited-shares-section-30-exemption",
+              "assurance-company",
+              "oversea-company",
+              "eeig",
+              "icvc-securities",
+              "icvc-warrant",
+              "icvc-umbrella",
+              "industrial-and-provident-society",
+              "northern-ireland",
+              "northern-ireland-other",
+              "royal-charter",
+              "investment-company-with-variable-capital",
+              "unregistered-company",
+              "llp",
+              "other",
+              "european-public-limited-liability-company-se",
+              "registered-overseas-entity"
+            ],
+            "description": "The company type."
+          },
+          "company_status": {
+            "type": "string",
+            "x-published-values": [
+              "active",
+              "dissolved",
+              "liquidation",
+              "receivership",
+              "administration",
+              "voluntary-arrangement",
+              "converted-closed",
+              "insolvency-proceedings",
+              "registered",
+              "removed"
+            ],
+            "description": "The company status."
+          },
+          "address": {
+            "$ref": "#/components/schemas/SearchRegisteredOfficeAddress"
+          }
+        }
+      },
+      "SearchCommonSearchItems": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title of the search result."
+          },
+          "address_snippet": {
+            "type": "string",
+            "description": "A single line address. This will be the address that matched within the indexed document or the primary address otherwise (as returned by the `address` member)."
+          },
+          "links": {
+            "$ref": "#/components/schemas/SearchLinksModel"
+          },
+          "description": {
+            "type": "string",
+            "description": "The result description."
+          },
+          "snippet": {
+            "type": "string",
+            "description": "Summary information for the result showing additional details that have matched."
+          },
+          "matches": {
+            "$ref": "#/components/schemas/SearchMatchesModel"
+          }
+        }
+      },
+      "SearchLinksModel": {
+        "title": "LinksModel",
+        "properties": {
+          "self": {
+            "type": "string",
+            "description": "The URL of the resource being returned by the search item."
+          }
+        }
+      },
+      "SearchMatchesModel": {
+        "title": "MatchesModel",
+        "properties": {
+          "title": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "description": "An array of character offset into the `title` string. These always occur in pairs and define the start and end of substrings in the member `title` that matched the search terms. The first character of the string is index 1."
+          },
+          "snippet": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "description": "An array of character offset into the `snippet` string. These always occur in pairs and define the start and end of substrings in the member `snippet` that matched the search terms. The first character of the string is index 1."
+          },
+          "address_snippet": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "description": "An array of character offset into the `address_snippet` string. These always occur in pairs and define the start and end of substrings in the member `address_snippet` that matched the search terms."
+          }
+        }
+      },
+      "SearchRegisteredOfficeAddress": {
+        "title": "registeredOfficeAddress",
+        "properties": {
+          "address_line_1": {
+            "description": "The first line of the address.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "The second line of the address.",
+            "type": "string"
+          },
+          "country": {
+            "description": "The country.",
+            "x-published-values": [
+              "Wales",
+              "England",
+              "Scotland",
+              "Great Britain",
+              "Not specified",
+              "United Kingdom",
+              "Northern Ireland"
+            ],
+            "type": "string"
+          },
+          "locality": {
+            "description": "The locality e.g London.",
+            "type": "string"
+          },
+          "po_box": {
+            "description": "The post-office box number.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "The postal code e.g CF14 3UZ.",
+            "type": "string"
+          },
+          "care_of": {
+            "description": "The care of name.",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region e.g Surrey.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsList": {
+        "title": "list",
+        "properties": {
+          "items_per_page": {
+            "description": "The number of persons with significant control to return per page.",
+            "type": "integer"
+          },
+          "items": {
+            "description": "The list of persons with significant control.",
+            "items": {
+              "$ref": "#/components/schemas/PscModelsListTwoSummary"
+            },
+            "type": "array"
+          },
+          "start_index": {
+            "description": "The offset into the entire result set that this page starts.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The total number of persons with significant control in this result set.",
+            "type": "integer"
+          },
+          "active_count": {
+            "description": "The number of active persons with significant control in this result set.",
+            "type": "integer"
+          },
+          "ceased_count": {
+            "description": "The number of ceased persons with significant control in this result set.",
+            "type": "integer"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsPscListLinksType"
+          }
+        }
+      },
+      "PscModelsListTwoSummary": {
+        "title": "listSummary",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "notified_on": {
+            "description": "The date that Companies House was notified about this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date that Companies House was notified about the cessation of this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "country_of_residence": {
+            "description": "The place of residence of the person with significant control.",
+            "type": "string"
+          },
+          "date_of_birth": {
+            "$ref": "#/components/schemas/PscModelsDateOfBirthPSCList"
+          },
+          "name": {
+            "description": "Name of the person with significant control.",
+            "type": "string"
+          },
+          "name_elements": {
+            "$ref": "#/components/schemas/PscModelsNameElements"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsPscItemsListLinksType"
+          },
+          "nationality": {
+            "description": "The nationality of the person with significant control.",
+            "type": "string"
+          },
+          "identification": {
+            "$ref": "#/components/schemas/PscModelsPscListIdent"
+          },
+          "identity_verification_details": {
+            "$ref": "#/components/schemas/PscModelsIdentityVerificationDetails"
+          },
+          "ceased": {
+            "description": "Presence of that indicator means the super secure person status is ceased <br />",
+            "type": "boolean"
+          },
+          "description": {
+            "description": "Description of the super secure legal statement <br />",
+            "x-published-values": [
+              "super-secure-persons-with-significant-control"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "x-published-values": [
+              "individual-person-with-significant-control",
+              "corporate-entity-person-with-significant-control",
+              "legal-person-with-significant-control",
+              "super-secure-person-with-significant-control",
+              "individual-beneficial-owner",
+              "corporate-entity-beneficial-owner",
+              "legal-person-beneficial-owner",
+              "super-secure-beneficial-owner"
+            ],
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PscModelsAddress"
+          },
+          "natures_of_control": {
+            "description": "Indicates the nature of control the person with significant control holds.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. \n",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "is_sanctioned": {
+            "description": "Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity",
+            "type": "boolean"
+          },
+          "principal_office_address": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerAddress"
+          }
+        }
+      },
+      "PscModelsDateOfBirthPSCList": {
+        "title": "dateOfBirth",
+        "properties": {
+          "month": {
+            "description": "The month of date of birth.",
+            "type": "integer"
+          },
+          "year": {
+            "description": "The year of date of birth.",
+            "type": "integer"
+          }
+        }
+      },
+      "PscModelsNameElements": {
+        "title": "nameElements",
+        "properties": {
+          "forename": {
+            "description": "The forename of the person with significant control.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title of the person with significant control.",
+            "type": "string"
+          },
+          "middle_name": {
+            "description": "The middle name of the person with significant control.",
+            "type": "string"
+          },
+          "surname": {
+            "description": "The surname of the person with significant control.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsPscItemsListLinksType": {
+        "title": "pscLinksType",
+        "properties": {
+          "self": {
+            "description": "The URL of the resource.",
+            "type": "string"
+          },
+          "statement": {
+            "description": "The URL of the statement linked to this person with significant control.",
+            "type": "string"
+          },
+          "persons_with_significant_control": {
+            "description": "Links to other persons with significant control resources associated with this person with significant control list item.",
+            "type": "object",
+            "properties": {
+              "notifications": {
+                "description": "Link to the persons with significant control notification resource that this notification is associated with.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "PscModelsPscListIdent": {
+        "title": "pscListIdent",
+        "properties": {
+          "legal_authority": {
+            "description": "The legal authority supervising the corporate entity or legal person with significant control.",
+            "type": "string"
+          },
+          "legal_form": {
+            "description": "The legal form of the corporate entity or legal person with significant control as defined by its country of registration.",
+            "type": "string"
+          },
+          "place_registered": {
+            "description": "The place the corporate entity with significant control is registered.",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "The registration number of the corporate entity with significant control.",
+            "type": "string"
+          },
+          "country_registered": {
+            "description": "The country or state the corporate entity with significant control is registered in.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsIdentityVerificationDetails": {
+        "title": "identityVerificationDetails",
+        "properties": {
+          "anti_money_laundering_supervisory_bodies": {
+            "description": "The Anti-Money Laundering supervisory bodies that the authorised corporate service provider was registered with when verifying the person with significant control",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "appointment_verification_end_on": {
+            "description": "The date on which the identity verification statement was removed for the notification",
+            "type": "string",
+            "format": "date"
+          },
+          "appointment_verification_statement_date": {
+            "description": "The date from which an identity verification statement can be supplied for the notification",
+            "type": "string",
+            "format": "date"
+          },
+          "appointment_verification_statement_due_on": {
+            "description": "The date by which an identity verification statement must be supplied for the notification",
+            "type": "string",
+            "format": "date"
+          },
+          "appointment_verification_start_on": {
+            "description": "The date on which the identity verification statement was supplied for the notification",
+            "type": "string",
+            "format": "date"
+          },
+          "authorised_corporate_service_provider_name": {
+            "description": "The name of the authorised corporate service provider that verified the identity of the person with significant control",
+            "type": "string"
+          },
+          "identity_verified_on": {
+            "description": "The date on which the authorised corporate service provider verified the identity of the person with significant control",
+            "type": "string",
+            "format": "date"
+          },
+          "preferred_name": {
+            "description": "The name provided to the authorised corporate service provider by which the person with significant control prefers to be known",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsAddress": {
+        "title": "pscAddress",
+        "properties": {
+          "address_line_1": {
+            "description": "The first line of the address.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "The second line of the address.",
+            "type": "string"
+          },
+          "care_of": {
+            "description": "Care of name.",
+            "type": "string"
+          },
+          "country": {
+            "description": "The country. For example, UK.",
+            "type": "string"
+          },
+          "locality": {
+            "description": "The locality. For example London.",
+            "type": "string"
+          },
+          "po_box": {
+            "description": "The post-officer box number.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "The postal code. For example CF14 3UZ.",
+            "type": "string"
+          },
+          "premises": {
+            "description": "The property name or number.",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region. For example Surrey.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsBeneficialOwnerAddress": {
+        "title": "beneficialOwnerAddress",
+        "properties": {
+          "address_line_1": {
+            "description": "The first line of the address.",
+            "type": "string"
+          },
+          "address_line_2": {
+            "description": "The second line of the address.",
+            "type": "string"
+          },
+          "care_of": {
+            "description": "The care of name.",
+            "type": "string"
+          },
+          "country": {
+            "description": "The country. For example, United Kingdom.",
+            "type": "string"
+          },
+          "locality": {
+            "description": "The locality. For example London.",
+            "type": "string"
+          },
+          "po_box": {
+            "description": "The post-officer box number.",
+            "type": "string"
+          },
+          "postal_code": {
+            "description": "The postal code. For example CF14 3UZ.",
+            "type": "string"
+          },
+          "premises": {
+            "description": "The property name or number.",
+            "type": "string"
+          },
+          "region": {
+            "description": "The region. For example Surrey.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsPscListLinksType": {
+        "title": "pscListLinksType",
+        "properties": {
+          "self": {
+            "description": "The URL of the resource.",
+            "type": "string"
+          },
+          "persons_with_significant_control_list": {
+            "description": "The URL of the person with significant control list resource.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsStatementList": {
+        "title": "statementList",
+        "properties": {
+          "items_per_page": {
+            "description": "The number of persons with significant control statements to return per page.",
+            "type": "integer"
+          },
+          "items": {
+            "$ref": "#/components/schemas/PscModelsStatement"
+          },
+          "start_index": {
+            "description": "The offset into the entire result set that this page starts.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The total number of persons with significant control statements in this result set.",
+            "type": "integer"
+          },
+          "active_count": {
+            "description": "The number of active persons with significant control statements in this result set.",
+            "type": "integer"
+          },
+          "ceased_count": {
+            "description": "The number of ceased persons with significant control statements in this result set.",
+            "type": "integer"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsStatementListLinksType"
+          }
+        }
+      },
+      "PscModelsStatement": {
+        "title": "statement",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "kind": {
+            "x-published-values": [
+              "persons-with-significant-control-statement"
+            ],
+            "type": "string"
+          },
+          "notified_on": {
+            "description": "The date that the person with significant control statement was processed by Companies House.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date that Companies House was notified about the cessation of this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "restrictions_notice_withdrawal_reason": {
+            "description": "The reason for the company withdrawing a <code>restrictions-notice-issued-to-psc</code> statement",
+            "x-published-values": [
+              "restrictions-notice-withdrawn-by-court-order",
+              "restrictions-notice-withdrawn-by-company",
+              "restrictions-notice-withdrawn-by-lp",
+              "restrictions-notice-withdrawn-by-court-order-lp",
+              "restrictions-notice-withdrawn-by-partnership",
+              "restrictions-notice-withdrawn-by-court-order-p"
+            ],
+            "type": "string"
+          },
+          "statement": {
+            "description": "Indicates the type of statement filed.\n For enumeration descriptions see `statement_description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. \n",
+            "type": "string"
+          },
+          "linked_psc_name": {
+            "description": "The name of the psc linked to this statement.",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsStatementLinksType"
+          }
+        }
+      },
+      "PscModelsStatementLinksType": {
+        "title": "statementLinksType",
+        "properties": {
+          "self": {
+            "description": "The URL of the resource.",
+            "type": "string"
+          },
+          "person_with_significant_control": {
+            "description": "The URL of the person with significant control linked to this statement.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsStatementListLinksType": {
+        "title": "statementListLinksType",
+        "properties": {
+          "self": {
+            "description": "The URL of the resource.",
+            "type": "string"
+          },
+          "persons_with_significant_control_statements_list": {
+            "description": "The URL of the persons with significant control statements list resource.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsCorporateEntity": {
+        "title": "corporateEntity",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "notified_on": {
+            "description": "The date that Companies House was notified about this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date that Companies House was notified about the cessation of this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "x-published-values": [
+              "corporate-entity-person-with-significant-control"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the person with significant control.",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsPscLinksType"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PscModelsAddress"
+          },
+          "identification": {
+            "$ref": "#/components/schemas/PscModelsCorporateEntityIdent"
+          },
+          "natures_of_control": {
+            "description": "Indicates the nature of control the person with significant control holds.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. \n",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PscModelsPscLinksType": {
+        "title": "pscLinksType",
+        "properties": {
+          "self": {
+            "description": "The URL of the resource.",
+            "type": "string"
+          },
+          "statement": {
+            "description": "The URL of the statement linked to this person with significant control.",
+            "type": "string"
+          },
+          "persons_with_significant_control": {
+            "description": "Links to other persons with significant control resources associated with this person with significant control.",
+            "type": "object",
+            "properties": {
+              "notifications": {
+                "description": "Link to the persons with significant control notification resource that this notification is associated with.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "PscModelsCorporateEntityIdent": {
+        "title": "corporateEntityIdent",
+        "properties": {
+          "legal_authority": {
+            "description": "The legal authority supervising the corporate entity with significant control.",
+            "type": "string"
+          },
+          "legal_form": {
+            "description": "The legal form of the corporate entity with significant control as defined by its country of registration.",
+            "type": "string"
+          },
+          "place_registered": {
+            "description": "The place the corporate entity with significant control is registered.",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "The registration number of the corporate entity with significant control.",
+            "type": "string"
+          },
+          "country_registered": {
+            "description": "The country or state the corporate entity with significant control is registered in.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsCorporateEntityBeneficialOwner": {
+        "title": "corporateEntityBeneficialOwner",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "notified_on": {
+            "description": "The date that Companies House was notified about this beneficial owner.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date that Companies House was notified about the cessation of this beneficial owner.",
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "x-published-values": [
+              "corporate-entity-beneficial-owner"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the beneficial owner.",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerLinksType"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerAddress"
+          },
+          "principal_office_address": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerAddress"
+          },
+          "identification": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerCorporateEntityIdent"
+          },
+          "natures_of_control": {
+            "description": "Indicates the nature of control the beneficial owner holds.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. \n",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_sanctioned": {
+            "description": "Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity",
+            "type": "boolean"
+          }
+        }
+      },
+      "PscModelsBeneficialOwnerLinksType": {
+        "title": "beneficialOwnerLinksType",
+        "properties": {
+          "persons_with_significant_control": {
+            "description": "Links to other persons with significant control resources associated with this person with significant control.",
+            "type": "object",
+            "properties": {
+              "notifications": {
+                "description": "Link to the persons with significant control notification resource that this notification is associated with.",
+                "type": "string"
+              }
+            }
+          },
+          "self": {
+            "description": "The URL of the resource.",
+            "type": "string"
+          },
+          "statement": {
+            "description": "The URL of the statement linked to this beneficial owner.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsBeneficialOwnerCorporateEntityIdent": {
+        "title": "beneficialOwnerCorporateEntityIdent",
+        "properties": {
+          "legal_authority": {
+            "description": "The legal authority supervising the corporate entity beneficial owner.",
+            "type": "string"
+          },
+          "legal_form": {
+            "description": "The legal form of the corporate entity beneficial owner as defined by its country of registration.",
+            "type": "string"
+          },
+          "place_registered": {
+            "description": "The place the corporate entity beneficial owner is registered.",
+            "type": "string"
+          },
+          "registration_number": {
+            "description": "The registration number of the corporate entity beneficial owner.",
+            "type": "string"
+          },
+          "country_registered": {
+            "description": "The country or state the corporate entity beneficial owner is registered in.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsIndividual": {
+        "title": "individual",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "notified_on": {
+            "description": "The date that Companies House was notified about this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date that Companies House was notified about the cessation of this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "x-published-values": [
+              "individual-person-with-significant-control"
+            ],
+            "type": "string"
+          },
+          "country_of_residence": {
+            "description": "The place of residence of the person with significant control.",
+            "type": "string"
+          },
+          "date_of_birth": {
+            "$ref": "#/components/schemas/PscModelsDateOfBirth"
+          },
+          "name": {
+            "description": "Name of the person with significant control. Generated by combining the name elements.",
+            "type": "string"
+          },
+          "name_elements": {
+            "$ref": "#/components/schemas/PscModelsNameElements"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsPscLinksType"
+          },
+          "nationality": {
+            "description": "The nationality of the person with significant control.",
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PscModelsAddress"
+          },
+          "natures_of_control": {
+            "description": "Indicates the nature of control the person with significant control holds.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. \n",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "identity_verification_details": {
+            "$ref": "#/components/schemas/PscModelsIdentityVerificationDetails"
+          }
+        }
+      },
+      "PscModelsDateOfBirth": {
+        "title": "dateOfBirth",
+        "properties": {
+          "day": {
+            "description": "The day of the date of birth.",
+            "type": "integer"
+          },
+          "month": {
+            "description": "The month of date of birth.",
+            "type": "integer"
+          },
+          "year": {
+            "description": "The year of date of birth.",
+            "type": "integer"
+          }
+        }
+      },
+      "PscModelsIndividualBeneficialOwner": {
+        "title": "individualBeneficialOwner",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "notified_on": {
+            "description": "The date that Companies House was notified about this beneficial owner.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date that Companies House was notified about the cessation of this beneficial owner.",
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "x-published-values": [
+              "individual-beneficial-owner"
+            ],
+            "type": "string"
+          },
+          "date_of_birth": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerDateOfBirth"
+          },
+          "name": {
+            "description": "Name of the beneficial owner. Generated by combining the name elements.",
+            "type": "string"
+          },
+          "name_elements": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerNameElements"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerLinksType"
+          },
+          "nationality": {
+            "description": "The nationality of the beneficial owner.",
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerAddress"
+          },
+          "natures_of_control": {
+            "description": "Indicates the nature of control the beneficial owner holds.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. \n",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_sanctioned": {
+            "description": "Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity",
+            "type": "boolean"
+          }
+        }
+      },
+      "PscModelsBeneficialOwnerDateOfBirth": {
+        "title": "beneficialOwnerDateOfBirth",
+        "properties": {
+          "day": {
+            "description": "The day of the date of birth.",
+            "type": "integer"
+          },
+          "month": {
+            "description": "The month of date of birth.",
+            "type": "integer"
+          },
+          "year": {
+            "description": "The year of date of birth.",
+            "type": "integer"
+          }
+        }
+      },
+      "PscModelsBeneficialOwnerNameElements": {
+        "title": "beneficialOwnerNameElements",
+        "properties": {
+          "forename": {
+            "description": "The forename of the beneficial owner.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title of the beneficial owner.",
+            "type": "string"
+          },
+          "middle_name": {
+            "description": "The middle name of the beneficial owner.",
+            "type": "string"
+          },
+          "surname": {
+            "description": "The surname of the beneficial owner.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsLegalPerson": {
+        "title": "legalPerson",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "notified_on": {
+            "description": "The date that Companies House was notified about this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date that Companies House was notified about the cessation of this person with significant control.",
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "x-published-values": [
+              "legal-person-person-with-significant-control"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the person with significant control.",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsPscLinksType"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PscModelsAddress"
+          },
+          "identification": {
+            "$ref": "#/components/schemas/PscModelsLegalPersonIdent"
+          },
+          "natures_of_control": {
+            "description": "Indicates the nature of control the person with significant control holds.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. \n",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PscModelsLegalPersonIdent": {
+        "title": "legalPersonIdent",
+        "properties": {
+          "legal_authority": {
+            "description": "The legal authority supervising the legal person with significant control.",
+            "type": "string"
+          },
+          "legal_form": {
+            "description": "The legal form of the legal person with significant control as defined by its country of registration.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsLegalPersonBeneficialOwner": {
+        "title": "legalPersonBeneficialOwner",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "notified_on": {
+            "description": "The date that Companies House was notified about this beneficial owner.",
+            "type": "string",
+            "format": "date"
+          },
+          "ceased_on": {
+            "description": "The date that Companies House was notified about the cessation of this beneficial owner.",
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "x-published-values": [
+              "legal-person-beneficial-owner"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the beneficial owner.",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerLinksType"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerAddress"
+          },
+          "principal_office_address": {
+            "$ref": "#/components/schemas/PscModelsBeneficialOwnerAddress"
+          },
+          "identification": {
+            "$ref": "#/components/schemas/PscModelsLegalPersonBeneficialOwnerIdent"
+          },
+          "natures_of_control": {
+            "description": "Indicates the nature of control the beneficial owner holds.\n For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/psc_descriptions.yml) file. \n",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_sanctioned": {
+            "description": "Flag indicating if the beneficial owner was declared as being sanctioned on the latest filing of the overseas entity",
+            "type": "boolean"
+          }
+        }
+      },
+      "PscModelsLegalPersonBeneficialOwnerIdent": {
+        "title": "legalPersonBeneficialOwnerIdent",
+        "properties": {
+          "legal_authority": {
+            "description": "The legal authority supervising the legal person beneficial owner.",
+            "type": "string"
+          },
+          "legal_form": {
+            "description": "The legal form of the legal person beneficial owner as defined by its country of registration.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsSuperSecure": {
+        "title": "superSecure",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "kind": {
+            "x-published-values": [
+              "super-secure-person-with-significant-control"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "description": "Description of the super secure legal statement \n",
+            "x-published-values": [
+              "super-secure-persons-with-significant-control"
+            ],
+            "type": "string"
+          },
+          "identity_verification_details": {
+            "description": "Information relating to the identity verification of the person with significant control",
+            "properties": {
+              "appointment_verification_end_on": {
+                "description": "The date on which the identity verification statement was removed for the notification",
+                "type": "string",
+                "format": "date"
+              },
+              "appointment_verification_start_on": {
+                "description": "The date on which the identity verification statement was supplied for the notification",
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "type": "object"
+          },
+          "ceased": {
+            "description": "Presence of that indicator means the super secure person status is ceased \n",
+            "type": "boolean"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsSuperSecureLinksType"
+          }
+        }
+      },
+      "PscModelsSuperSecureLinksType": {
+        "title": "superSecureLinksType",
+        "properties": {
+          "self": {
+            "description": "The URL of the resource.",
+            "type": "string"
+          }
+        }
+      },
+      "PscModelsSuperSecureBeneficialOwner": {
+        "title": "superSecureBeneficialOwner",
+        "properties": {
+          "etag": {
+            "description": "The ETag of the resource.",
+            "type": "string"
+          },
+          "kind": {
+            "x-published-values": [
+              "super-secure-beneficial-owner"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "description": "Description of the super secure legal statement \n",
+            "x-published-values": [
+              "super-secure-beneficial-owner"
+            ],
+            "type": "string"
+          },
+          "ceased": {
+            "description": "Presence of this indicator means the super secure beneficial owner status is ceased \n",
+            "type": "boolean"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PscModelsSuperSecureLinksType"
+          }
+        }
+      }
+    }
+  }
+}

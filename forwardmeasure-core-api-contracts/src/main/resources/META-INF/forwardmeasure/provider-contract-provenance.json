@@ -1,0 +1,30 @@
+{
+  "companies-house-documents.openapi.yaml": {
+    "author": "ForwardMeasure",
+    "description": "getDocumentMetadata and getDocumentContent, on the host that serves filed documents.",
+    "source_url": "https://developer-specs.company-information.service.gov.uk/document-api/reference",
+    "retrieved": "2026-12-26",
+    "sha256": "d7622a132d4a55ff862ef2141ccfb75b30846e539d76cd39808a2bac57ce0c1e"
+  },
+  "gleif-lei-parents.openapi.yaml": {
+    "author": "ForwardMeasure",
+    "description": "The parents an entity reports, and its reasons for reporting none.",
+    "source_url": "https://api.gleif.org/docs",
+    "retrieved": "2026-12-26",
+    "sha256": "6dd0d547b32aff112b5c7fd41d8a28d1a77a9d6408c7eaca80e1d533ca5025f4"
+  },
+  "sec-edgar-submissions.openapi.yaml": {
+    "author": "ForwardMeasure",
+    "description": "A filer and its filings.",
+    "source_url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+    "retrieved": "2026-12-26",
+    "sha256": "557f9e712beb340e8f0484b2c8cb00b1649f39ead97e70162d631e59e487eef0"
+  },
+  "sec-edgar-archives.openapi.yaml": {
+    "author": "ForwardMeasure",
+    "description": "One file of a filing.",
+    "source_url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
+    "retrieved": "2026-12-26",
+    "sha256": "30bdc864461a215f8544021b964e46b0c3c42a4bd87e29a1e3c67b28f67013a9"
+  }
+}

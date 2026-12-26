@@ -1,0 +1,44 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Reviewed corrections to companies-house.openapi.json, each seen in a real reply on 26 December
+# 2026. Applied by forwardmeasure-platform-openapi-overlay before a client is generated. An action
+# that no longer finds its node fails the build.
+overlay: 1.0.0
+info:
+  title: Companies House corrections seen in real replies
+  version: 1.0.0
+actions:
+  - target: "$.components.schemas.CompanyProfileAccountingReferenceDate.properties"
+    description: The day and month are sent as text
+    update: {day: {type: string}, month: {type: string}}
+  - target: "$.components.schemas.CompanyOfficerListOfficerList.properties"
+    description: The number of inactive officers is sent and not declared
+    update: {inactive_count: {type: integer}}
+  - target: "$.components.schemas.CompanyProfileCompanyProfile.properties"
+    description: Whether an owner's details are protected is sent and not declared
+    update: {has_super_secure_pscs: {type: boolean}}
+  - target: "$.components.schemas.FilingHistoryFilingHistoryItem.properties"
+    description: The date a filing acts from is sent and not declared
+    update: {action_date: {type: string, format: date}}
+  - target: "$.components.schemas.FilingHistoryFilingHistoryItem.properties"
+    description: The words that complete a filing's description differ with each kind of filing
+    update: {description_values: {type: object, additionalProperties: true}}
+  - target: "$.components.schemas.SearchCompanySearch.allOf"
+    description: The page number is sent and not declared
+    update: {type: object, properties: {page_number: {type: integer}}}
+  - target: "$.components.schemas.SearchRegisteredOfficeAddress.properties"
+    description: The building is sent and not declared
+    update: {premises: {type: string}}

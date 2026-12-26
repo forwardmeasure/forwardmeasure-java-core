@@ -1,0 +1,181 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# ForwardMeasure-maintained client contract for the parents that a legal entity reports to GLEIF.
+# Upstream documentation https://api.gleif.org/docs . Written from it and checked against public
+# replies on 26 December 2026. Beside gleif-lei-records.openapi.yaml, whose content is pinned by the
+# products that use it.
+openapi: 3.1.0
+info:
+  title: GLEIF reported parents (ForwardMeasure client subset)
+  version: 1.0.0
+  description: >-
+    A parent here is one that consolidates the entity in its accounts. That is not legal or
+    beneficial ownership. An entity that reports no parent gives its reason as an exception.
+servers:
+  - url: https://api.gleif.org/api/v1
+paths:
+  /lei-records/{lei}/direct-parent-relationship:
+    get:
+      operationId: getDirectParentRelationship
+      tags: [LeiParents]
+      description: The reported relationship with the direct accounting parent.
+      parameters:
+        - {name: lei, in: path, required: true, schema: {type: string, pattern: '^[A-Z0-9]{18}[0-9]{2}$'}}
+      responses:
+        '200':
+          description: From the published GLEIF Golden Copy.
+          content:
+            application/vnd.api+json:
+              schema: {$ref: '#/components/schemas/RelationshipReply'}
+        '404':
+          description: None is published. That is an answer, and not proof that there is no parent.
+  /lei-records/{lei}/ultimate-parent-relationship:
+    get:
+      operationId: getUltimateParentRelationship
+      tags: [LeiParents]
+      description: The reported relationship with the ultimate accounting parent.
+      parameters:
+        - {name: lei, in: path, required: true, schema: {type: string, pattern: '^[A-Z0-9]{18}[0-9]{2}$'}}
+      responses:
+        '200':
+          description: From the published GLEIF Golden Copy.
+          content:
+            application/vnd.api+json:
+              schema: {$ref: '#/components/schemas/RelationshipReply'}
+        '404':
+          description: None is published. That is an answer, and not proof that there is no parent.
+  /lei-records/{lei}/direct-parent-reporting-exception:
+    get:
+      operationId: getDirectParentException
+      tags: [LeiParents]
+      description: Why no direct accounting parent is reported.
+      parameters:
+        - {name: lei, in: path, required: true, schema: {type: string, pattern: '^[A-Z0-9]{18}[0-9]{2}$'}}
+      responses:
+        '200':
+          description: From the published GLEIF Golden Copy.
+          content:
+            application/vnd.api+json:
+              schema: {$ref: '#/components/schemas/ReportingExceptionReply'}
+        '404':
+          description: None is published. That is an answer, and not proof that there is no parent.
+  /lei-records/{lei}/ultimate-parent-reporting-exception:
+    get:
+      operationId: getUltimateParentException
+      tags: [LeiParents]
+      description: Why no ultimate accounting parent is reported.
+      parameters:
+        - {name: lei, in: path, required: true, schema: {type: string, pattern: '^[A-Z0-9]{18}[0-9]{2}$'}}
+      responses:
+        '200':
+          description: From the published GLEIF Golden Copy.
+          content:
+            application/vnd.api+json:
+              schema: {$ref: '#/components/schemas/ReportingExceptionReply'}
+        '404':
+          description: None is published. That is an answer, and not proof that there is no parent.
+components:
+  schemas:
+    ReplyMetadata:
+      type: object
+      required: [goldenCopy]
+      properties:
+        goldenCopy: {$ref: '#/components/schemas/GoldenCopyDate'}
+    GoldenCopyDate:
+      type: object
+      required: [publishDate]
+      properties:
+        publishDate: {type: string, format: date-time}
+    RelationshipReply:
+      type: object
+      required: [data, meta]
+      properties:
+        meta: {$ref: '#/components/schemas/ReplyMetadata'}
+        data: {$ref: '#/components/schemas/RelationshipRecord'}
+    RelationshipRecord:
+      type: object
+      required: [type, id, attributes]
+      properties:
+        type: {type: string}
+        id: {type: string}
+        attributes: {$ref: '#/components/schemas/RelationshipAttributes'}
+    RelationshipAttributes:
+      type: object
+      required: [relationship, registration]
+      properties:
+        validFrom: {type: [string, 'null'], format: date-time}
+        validTo: {type: [string, 'null'], format: date-time}
+        relationship: {$ref: '#/components/schemas/Relationship'}
+        registration: {$ref: '#/components/schemas/RelationshipRegistration'}
+    Relationship:
+      type: object
+      required: [startNode, endNode, type, status]
+      properties:
+        startNode: {$ref: '#/components/schemas/RelationshipNode'}
+        endNode: {$ref: '#/components/schemas/RelationshipNode'}
+        type: {type: string, description: Such as IS_DIRECTLY_CONSOLIDATED_BY.}
+        status: {type: string}
+        periods:
+          type: array
+          items: {$ref: '#/components/schemas/RelationshipPeriodEntry'}
+    RelationshipNode:
+      type: object
+      required: [id, type]
+      properties:
+        id: {type: string}
+        type: {type: string}
+    RelationshipPeriodEntry:
+      type: object
+      required: [type]
+      properties:
+        startDate: {type: [string, 'null'], format: date-time}
+        endDate: {type: [string, 'null'], format: date-time}
+        type: {type: string}
+    RelationshipRegistration:
+      type: object
+      required: [status]
+      properties:
+        initialRegistrationDate: {type: [string, 'null'], format: date-time}
+        lastUpdateDate: {type: [string, 'null'], format: date-time}
+        status: {type: string}
+        nextRenewalDate: {type: [string, 'null'], format: date-time}
+        managingLou: {type: [string, 'null']}
+        corroborationLevel: {type: [string, 'null']}
+        corroborationDocuments: {type: [string, 'null']}
+        corroborationReference: {type: [string, 'null']}
+    ReportingExceptionReply:
+      type: object
+      required: [data, meta]
+      properties:
+        meta: {$ref: '#/components/schemas/ReplyMetadata'}
+        data: {$ref: '#/components/schemas/ReportingExceptionRecord'}
+    ReportingExceptionRecord:
+      type: object
+      required: [type, id, attributes]
+      properties:
+        type: {type: string}
+        id: {type: string}
+        attributes: {$ref: '#/components/schemas/ReportingExceptionAttributes'}
+    ReportingExceptionAttributes:
+      type: object
+      required: [lei, category, reason]
+      properties:
+        validFrom: {type: [string, 'null'], format: date-time}
+        validTo: {type: [string, 'null'], format: date-time}
+        lei: {type: string}
+        category: {type: string}
+        reason: {type: string, description: Kept as sent; GLEIF adds reasons.}
+        reference: {type: [string, 'null']}
