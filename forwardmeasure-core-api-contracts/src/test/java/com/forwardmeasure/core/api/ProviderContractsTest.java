@@ -94,11 +94,15 @@ class ProviderContractsTest {
    */
   @Test
   void everyCompaniesHouseFieldHasATypeAndEveryPageAList() throws Exception {
-    var schemas =
-        JsonTrees.read(resource("openapi/companies-house.openapi.json")).at("/components/schemas");
+    var contract = JsonTrees.read(resource("openapi/companies-house.openapi.json"));
     List<String> faults = new ArrayList<>();
-    for (JsonNode properties : schemas.findValues("properties"))
-      properties
+    findFaults(contract.at("/components/schemas"), faults);
+    assertEquals(List.of(), faults);
+  }
+
+  private static void findFaults(JsonNode node, List<String> faults) {
+    if (node.path("properties").isObject())
+      node.get("properties")
           .properties()
           .forEach(
               field -> {
@@ -109,7 +113,7 @@ class ProviderContractsTest {
                     && !declared.path("type").asText().equals("array"))
                   faults.add("items is not a list: " + declared);
               });
-    assertEquals(List.of(), faults);
+    node.forEach(child -> findFaults(child, faults));
   }
 
   private static Set<String> references(JsonNode node) {

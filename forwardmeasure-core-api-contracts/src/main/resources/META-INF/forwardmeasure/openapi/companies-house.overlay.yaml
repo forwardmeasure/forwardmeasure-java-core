@@ -37,7 +37,11 @@ actions:
     description: >-
       The words that complete a filing's description. They differ with each kind of filing, and some
       are lists, so they stay untyped here and the connector reads them
-    update: {description_values: {type: object, additionalProperties: true}}
+    update:
+      description_values:
+        type: object
+        additionalProperties: true
+        x-field-extra-annotation: '@com.forwardmeasure.core.typeddata.PassThrough("The words differ with each kind of filing, and some are lists")'
   - target: "$.components.schemas.SearchCompanySearch.allOf"
     description: The page number is sent and not declared
     update: {type: object, properties: {page_number: {type: integer}}}
@@ -46,13 +50,18 @@ actions:
     update: {premises: {type: string}}
   - target: "$.components.schemas.FilingHistoryResolution.properties"
     description: The words that complete a resolution's description, as on the filing itself
-    update: {description_values: {type: object, additionalProperties: true}}
+    update:
+      description_values:
+        type: object
+        additionalProperties: true
+        x-field-extra-annotation: '@com.forwardmeasure.core.typeddata.PassThrough("The words differ with each kind of filing, and some are lists")'
   - target: "$.components.schemas.FilingHistoryAssociatedFiling.properties"
     description: The words that complete an associated filing's description, as on the filing itself
-    update: {description_values: {type: object, additionalProperties: true}}
-  - target: "$.components.schemas.CompanyProfileLinksType.properties"
-    description: The address of a company's exemptions is sent and not declared
-    update: {exemptions: {type: string}}
+    update:
+      description_values:
+        type: object
+        additionalProperties: true
+        x-field-extra-annotation: '@com.forwardmeasure.core.typeddata.PassThrough("The words differ with each kind of filing, and some are lists")'
   - target: "$.components.schemas.PscModelsPscListLinksType.properties"
     description: The address of the exemptions is also sent with the list of owners
     update: {exemptions: {type: string}}
