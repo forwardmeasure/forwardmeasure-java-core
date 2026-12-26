@@ -17,10 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -67,6 +72,44 @@ class ProviderContractsTest {
                 assertTrue(
                     target.startsWith("#/") && !contract.at(target.substring(1)).isMissingNode(),
                     target));
+  }
+
+  /**
+   * The contract is what its recorded sources build. Its checksum alone would accept an edit made
+   * by hand to the contract and the provenance together.
+   */
+  @Test
+  void companiesHouseContractIsWhatItsSourcesBuild() throws Exception {
+    var script = Path.of("..", "scripts", "build-companies-house-contract.py");
+    var build =
+        new ProcessBuilder("python3", "-I", script.toString(), "--check")
+            .redirectErrorStream(true)
+            .start();
+    String said = new String(build.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    assertEquals(0, build.waitFor(), said);
+  }
+
+  /**
+   * A field with no type becomes untyped JSON, and a page whose items are not a list cannot load.
+   */
+  @Test
+  void everyCompaniesHouseFieldHasATypeAndEveryPageAList() throws Exception {
+    var schemas =
+        JsonTrees.read(resource("openapi/companies-house.openapi.json")).at("/components/schemas");
+    List<String> faults = new ArrayList<>();
+    for (JsonNode properties : schemas.findValues("properties"))
+      properties
+          .properties()
+          .forEach(
+              field -> {
+                JsonNode declared = field.getValue();
+                if (!declared.has("type") && !declared.has("$ref") && !declared.has("allOf"))
+                  faults.add(field.getKey() + " has no type");
+                if (field.getKey().equals("items")
+                    && !declared.path("type").asText().equals("array"))
+                  faults.add("items is not a list: " + declared);
+              });
+    assertEquals(List.of(), faults);
   }
 
   private static Set<String> references(JsonNode node) {

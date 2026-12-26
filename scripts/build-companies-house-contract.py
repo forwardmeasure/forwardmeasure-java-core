@@ -159,7 +159,10 @@ class Contract:
         out = {}
         for key, value in node.items():
             if key == "properties":
-                out[key] = {name: self.schema(each, current) for name, each in value.items()}
+                out[key] = {
+                    self.field(name): self.schema(self.listed(name, each), current)
+                    for name, each in value.items()
+                }
             elif key == "type" and value == "date":
                 out.update(type="string", format="date")
                 self.repairs["type 'date' is a string with a format"] += 1
@@ -180,6 +183,22 @@ class Contract:
                 self.repairs[f"keyword with no meaning here dropped: {key}"] += 1
         return self.shaped(out)
 
+    def field(self, name):
+        """A field's name; one that we cannot repair would be lost without a word on every reply."""
+        if name.endswith(":"):
+            self.repairs["colon at the end of a field's name dropped"] += 1
+            name = name[:-1]
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+            raise SystemExit(f"Not a name that a reply could use: {name!r}")
+        return name
+
+    def listed(self, name, node):
+        """A page of results holds its entries in 'items', which is a list whatever is declared."""
+        if name == "items" and node.get("type") == "object" and isinstance(node.get("items"), dict):
+            self.repairs["page of results declared as one object"] += 1
+            return {**node, "type": "array"}
+        return node
+
     def shaped(self, out):
         if isinstance(out.get("items"), list):
             out["items"] = out["items"][0]
@@ -187,7 +206,10 @@ class Contract:
         if out.get("type") == "array" and not out.get("items"):
             out["items"] = {"type": "string"}
             self.repairs["array that does not say of what: strings"] += 1
-        if out.get("type") == "object" and isinstance(out.get("items"), dict):
+        if "x-published-values" in out and "type" not in out:
+            out["type"] = "string"
+            self.repairs["list of values that does not say of what: strings"] += 1
+        if out.get("type", "object") == "object" and isinstance(out.get("items"), dict):
             fields = out.pop("items")
             self.repairs["object described under items"] += 1
             if "properties" not in out:

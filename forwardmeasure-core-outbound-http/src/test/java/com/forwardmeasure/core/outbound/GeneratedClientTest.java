@@ -203,9 +203,10 @@ class GeneratedClientTest {
 
   /**
    * The client every other caller uses, whose own close reads a reply to its end, for ever if the
-   * server stops sending.
+   * server stops sending. On a thread of its own, because an interrupt does not end such a read.
    */
   @Test
+  @Timeout(value = 60, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
   void closingARawReplyOfTheDefaultClientDoesNotReadTheRest() throws Exception {
     var server =
         new LocalServer(

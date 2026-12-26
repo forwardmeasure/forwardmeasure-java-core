@@ -32,7 +32,7 @@ paths:
       parameters:
         - {name: cik, in: path, required: true, schema: {type: string, pattern: '^[0-9]{1,10}$'}}
         - {name: accession, in: path, required: true, schema: {type: string, pattern: '^[0-9]{18}$'}}
-        - {name: document, in: path, required: true, schema: {type: string, pattern: '^[A-Za-z0-9._-]+$'}}
+        - {name: document, in: path, required: true, schema: {type: string, pattern: '^[A-Za-z0-9_-][A-Za-z0-9._-]*$'}}
       responses:
         '200':
           description: The file.

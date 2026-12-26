@@ -1077,10 +1077,7 @@
             "type": "boolean"
           },
           "branch_company_details": {
-            "description": "UK branch of a foreign company.",
-            "items": {
-              "$ref": "#/components/schemas/CompanyProfileBranchCompanyDetails"
-            }
+            "$ref": "#/components/schemas/CompanyProfileBranchCompanyDetails"
           },
           "links": {
             "$ref": "#/components/schemas/CompanyProfileLinksType"
@@ -1168,7 +1165,8 @@
               "no-accounts-type-available",
               "audited-abridged",
               "unaudited-abridged"
-            ]
+            ],
+            "type": "string"
           }
         },
         "type": "object"
@@ -1297,7 +1295,7 @@
       "CompanyProfileAccountInformation": {
         "title": "accountInformation",
         "properties": {
-          "account_period_from:": {
+          "account_period_from": {
             "$ref": "#/components/schemas/CompanyProfileAccountPeriodFrom"
           },
           "account_period_to": {
@@ -2482,10 +2480,7 @@
             "description": "The ETag of the resource."
           },
           "exemptions": {
-            "description": "Company exemptions information.",
-            "items": {
-              "$ref": "#/components/schemas/ExemptionsExemptions"
-            }
+            "$ref": "#/components/schemas/ExemptionsExemptions"
           }
         }
       },
@@ -2501,34 +2496,19 @@
         "description": "Exemptions information.",
         "properties": {
           "psc_exempt_as_trading_on_regulated_market": {
-            "description": "If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a regulated market other than the UK.",
-            "items": {
-              "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnRegulatedMarketItem"
-            }
+            "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnRegulatedMarketItem"
           },
           "psc_exempt_as_shares_admitted_on_market": {
-            "description": "If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a market listed in the Register of People with Significant Control Regulations 2016.",
-            "items": {
-              "$ref": "#/components/schemas/ExemptionsPscExemptAsSharesAdmittedOnMarketItem"
-            }
+            "$ref": "#/components/schemas/ExemptionsPscExemptAsSharesAdmittedOnMarketItem"
           },
           "psc_exempt_as_trading_on_uk_regulated_market": {
-            "description": "If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a UK regulated market.",
-            "items": {
-              "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnUkRegualatedMarketItem"
-            }
+            "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnUkRegualatedMarketItem"
           },
           "psc_exempt_as_trading_on_eu_regulated_market": {
-            "description": "If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on an EU regulated market.",
-            "items": {
-              "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnEuRegualatedMarketItem"
-            }
+            "$ref": "#/components/schemas/ExemptionsPscExemptAsTradingOnEuRegualatedMarketItem"
           },
           "disclosure_transparency_rules_chapter_five_applies": {
-            "description": "If present the company has been or is exempt from keeping a PSC register, because it is a DTR issuer and the shares are admitted to trading on a regulated market.",
-            "items": {
-              "$ref": "#/components/schemas/ExemptionsDiclosureTransparencyRulesChapterFiveAppliesItem"
-            }
+            "$ref": "#/components/schemas/ExemptionsDiclosureTransparencyRulesChapterFiveAppliesItem"
           }
         }
       },
@@ -3246,7 +3226,11 @@
             "type": "integer"
           },
           "items": {
-            "$ref": "#/components/schemas/PscModelsStatement"
+            "description": "The list of persons with significant control statements.",
+            "items": {
+              "$ref": "#/components/schemas/PscModelsStatement"
+            },
+            "type": "array"
           },
           "start_index": {
             "description": "The offset into the entire result set that this page starts.",
