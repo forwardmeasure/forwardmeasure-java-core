@@ -927,15 +927,24 @@ class OutboundExchangeTest {
     assertTrue(files.heads.get(0).startsWith("GET //bucket/d.pdf HTTP/1.1\r\n"));
   }
 
-  /** The server waits for us to close first, as servers may. */
+  /** The server keeps its side open even after we have closed ours, until we have read it all. */
   @Test
   void aCompleteReplyDoesNotWaitForTheServerToClose() throws Exception {
-    LocalServer server = server(reply(ok("whole")));
+    var measured = new CountDownLatch(1);
+    LocalServer server =
+        server(
+            connection -> {
+              reply(ok("whole")).run(connection);
+              // Longer than the silence period, so that waiting for this close would show.
+              measured.await(40, TimeUnit.SECONDS);
+            });
     var exchange = http(PATIENT).exchange(destination(server), recorded);
     try (var response = open(exchange, get(server, "/").build())) {
       long start = System.nanoTime();
       response.getEntity().getContent().readAllBytes();
       assertTrue(System.nanoTime() - start < PATIENT.silence().toNanos() / 2);
+    } finally {
+      measured.countDown();
     }
     assertEquals(LocalServer.End.CLOSED, server.awaitEnd());
   }

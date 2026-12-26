@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
@@ -118,7 +119,10 @@ final class LocalServer implements AutoCloseable {
   LocalServer(SSLContext tls, Script script) throws IOException {
     this.tls = tls;
     this.script = script;
-    this.listener = new ServerSocket(0, 300, InetAddress.getLoopbackAddress());
+    this.listener = new ServerSocket();
+    // Small and fixed, so that how long an upload blocks does not depend on the kernel's tuning.
+    this.listener.setReceiveBufferSize(256 * 1024);
+    this.listener.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 300);
     Thread.ofVirtual().start(this::accept);
   }
 
