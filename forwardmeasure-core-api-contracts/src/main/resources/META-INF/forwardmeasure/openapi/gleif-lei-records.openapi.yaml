@@ -96,10 +96,10 @@ components:
         entity: {$ref: '#/components/schemas/LegalEntity'}
     LegalEntity:
       type: object
-      required: [legalName, jurisdiction, status]
+      required: [legalName, status]
       properties:
         legalName: {$ref: '#/components/schemas/LegalName'}
-        jurisdiction: {type: string}
+        jurisdiction: {type: string, nullable: true, description: Null if GLEIF gives none.}
         status: {type: string}
         registeredAt: {$ref: '#/components/schemas/RegistrationAuthority'}
         registeredAs: {type: string, nullable: true}

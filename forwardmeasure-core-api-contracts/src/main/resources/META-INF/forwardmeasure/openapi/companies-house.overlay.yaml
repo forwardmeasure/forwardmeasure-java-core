@@ -79,3 +79,14 @@ actions:
   - target: "$.components.schemas.ExemptionsCompanyExemptions.properties"
     description: The links are one object and declared as a list; this puts the object in its place
     update: {links: {$ref: '#/components/schemas/ExemptionsLinksType'}}
+  - target: "$.components.schemas.ExemptionsExemptions.properties"
+    description: >-
+      A kind of exemption that is not declared would be dropped without a trace, and a company that
+      relies on it would look as if it had none. Every kind has the same form, so this removes the
+      list of names and the next action keeps whatever kinds are sent
+    remove: true
+  - target: "$.components.schemas.ExemptionsExemptions"
+    description: The exemptions, by the name of their kind
+    update:
+      type: object
+      additionalProperties: {$ref: '#/components/schemas/ExemptionsPscExemptAsTradingOnRegulatedMarketItem'}
