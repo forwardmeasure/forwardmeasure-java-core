@@ -28,6 +28,7 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Each provider contract is the one its provenance names, on one https host, reading only. */
 class ProviderContractsTest {
@@ -72,6 +73,26 @@ class ProviderContractsTest {
                 assertTrue(
                     target.startsWith("#/") && !contract.at(target.substring(1)).isMissingNode(),
                     target));
+  }
+
+  /** An edit to a published schema would make us read a filing as something it does not say. */
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "eis_Common.xsd",
+        "eis_stateCodes.xsd",
+        "eis_Schedule13D_Filer.xsd",
+        "eis_Schedule13G_Filer.xsd"
+      })
+  void theSchemasOfTheSecAreUnchanged(String name) throws Exception {
+    assertEquals(
+        HexFormat.of()
+            .formatHex(
+                MessageDigest.getInstance("SHA-256").digest(resource("xsd/sec-edgar/" + name))),
+        JsonTrees.read(resource("provider-contract-provenance.json"))
+            .required("sec-edgar/" + name)
+            .required("sha256")
+            .asText());
   }
 
   /**

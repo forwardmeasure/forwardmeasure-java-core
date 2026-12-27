@@ -26,5 +26,33 @@
     "source_url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
     "retrieved": "2026-12-26",
     "sha256": "9f07e9ff7393875e7311f68e6b78a3e831ca9c9c165a743f1a86fba51b0e6f3d"
+  },
+  "sec-edgar/eis_Common.xsd": {
+    "author": "U.S. Securities and Exchange Commission",
+    "description": "Types that the SEC's schemas share. Unchanged, from version 2.3 of its technical specification.",
+    "source_url": "https://www.sec.gov/files/edgar/filer-information/specifications/schedule-13d-13g-tech-specs-23.zip",
+    "retrieved": "2026-12-27",
+    "sha256": "9efc61ac983a7cab62c72815e13c18478fa35493fadcf3d98e18dc93d2320c61"
+  },
+  "sec-edgar/eis_stateCodes.xsd": {
+    "author": "U.S. Securities and Exchange Commission",
+    "description": "The SEC's codes for states and countries. Unchanged, from version 2.3 of its technical specification.",
+    "source_url": "https://www.sec.gov/files/edgar/filer-information/specifications/schedule-13d-13g-tech-specs-23.zip",
+    "retrieved": "2026-12-27",
+    "sha256": "9427e94fa22c7d6af6e5ef83125c0f2182d6a5c77e9fcb217a26ae840693faf5"
+  },
+  "sec-edgar/eis_Schedule13D_Filer.xsd": {
+    "author": "U.S. Securities and Exchange Commission",
+    "description": "Schedule 13D as it is filed since December 2024. Unchanged, from version 2.3 of its technical specification.",
+    "source_url": "https://www.sec.gov/files/edgar/filer-information/specifications/schedule-13d-13g-tech-specs-23.zip",
+    "retrieved": "2026-12-27",
+    "sha256": "08e9490ad6c2b6db483ffa0a0572c8c2408f0d67d582efadda67e08e9aa18ce2"
+  },
+  "sec-edgar/eis_Schedule13G_Filer.xsd": {
+    "author": "U.S. Securities and Exchange Commission",
+    "description": "Schedule 13G as it is filed since December 2024. Unchanged, from version 2.3 of its technical specification.",
+    "source_url": "https://www.sec.gov/files/edgar/filer-information/specifications/schedule-13d-13g-tech-specs-23.zip",
+    "retrieved": "2026-12-27",
+    "sha256": "6882bf185fdca87000ce36994dd7db79f94bfe256d0a9930af1caebc086ae015"
   }
 }
