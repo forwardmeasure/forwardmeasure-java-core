@@ -22,10 +22,10 @@
   },
   "sec-edgar-archives.openapi.yaml": {
     "author": "ForwardMeasure",
-    "description": "One file of a filing.",
+    "description": "One file of a filing, and the companies with a ticker.",
     "source_url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
-    "retrieved": "2026-12-26",
-    "sha256": "9f07e9ff7393875e7311f68e6b78a3e831ca9c9c165a743f1a86fba51b0e6f3d"
+    "retrieved": "2026-12-27",
+    "sha256": "bd068c9618ec39a04b9c3a3becf398c920c3f2540109f0c79917f18f542ea07c"
   },
   "sec-edgar/eis_Common.xsd": {
     "author": "U.S. Securities and Exchange Commission",

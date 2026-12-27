@@ -50,7 +50,7 @@ class ProviderContractsTest {
         + " https://api.gleif.org/api/v1, 4",
     "sec-edgar-submissions.openapi.yaml, provider-contract-provenance.json,"
         + " https://data.sec.gov, 2",
-    "sec-edgar-archives.openapi.yaml, provider-contract-provenance.json, https://www.sec.gov, 1"
+    "sec-edgar-archives.openapi.yaml, provider-contract-provenance.json, https://www.sec.gov, 2"
   })
   void isPinnedAndOnlyReadsFromItsOneHost(
       String name, String provenance, String host, int operations) throws Exception {

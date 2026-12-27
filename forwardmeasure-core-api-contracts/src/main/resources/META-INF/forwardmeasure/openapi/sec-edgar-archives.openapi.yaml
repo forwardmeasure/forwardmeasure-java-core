@@ -22,6 +22,19 @@ info:
 servers:
   - url: https://www.sec.gov
 paths:
+  /files/company_tickers.json:
+    get:
+      operationId: getListedCompanies
+      tags: [EdgarArchives]
+      description: >-
+        Every company whose shares have a ticker, by position. A company with several tickers is in
+        it several times. The SEC does not promise that it is complete.
+      responses:
+        '200':
+          description: The companies.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ListedCompanies'}
   /Archives/edgar/data/{cik}/{accession}/{document}:
     get:
       operationId: getFiledDocument
@@ -39,3 +52,17 @@ paths:
           content:
             application/octet-stream:
               schema: {type: string, format: binary}
+components:
+  schemas:
+    ListedCompanies:
+      type: object
+      additionalProperties: {$ref: '#/components/schemas/ListedCompany'}
+    ListedCompany:
+      type: object
+      description: >-
+        All three are stated today. None is required, so that one entry without it does not cost the
+        thousands of others.
+      properties:
+        cik_str: {type: [integer, 'null'], format: int64}
+        ticker: {type: [string, 'null']}
+        title: {type: [string, 'null']}
