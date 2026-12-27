@@ -43,6 +43,10 @@
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
   </dependencies>
   <build><plugins>
+    <!-- LocalServer and LocalOutbound, for the services that send through this transport. -->
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId>
+      <executions><execution><id>local-server</id><phase>test-compile</phase><goals><goal>test-jar</goal></goals></execution></executions>
+    </plugin>
     <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
       <executions><execution><id>default-testCompile</id>
         <configuration><showWarnings>false</showWarnings><compilerArgs combine.self="override"><arg>-Xlint:none</arg></compilerArgs></configuration>

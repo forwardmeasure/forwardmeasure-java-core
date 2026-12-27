@@ -44,23 +44,23 @@ import javax.net.ssl.TrustManagerFactory;
  * through an HTTP server class, because the tests need to stall, break off, and see whether the
  * other side reset its connection or closed it: things an HTTP server hides.
  */
-final class LocalServer implements AutoCloseable {
+public final class LocalServer implements AutoCloseable {
   /** How a connection ended, as the server saw it. */
-  enum End {
+  public enum End {
     RESET,
     CLOSED
   }
 
   @FunctionalInterface
-  interface Script {
+  public interface Script {
     void run(Connection connection) throws Exception;
   }
 
   /** One accepted connection, after its request's head was read. */
-  final class Connection {
-    final String head;
-    final InputStream in;
-    final OutputStream out;
+  public final class Connection {
+    public final String head;
+    public final InputStream in;
+    public final OutputStream out;
     private final Socket socket;
 
     private Connection(Socket socket) throws IOException {
@@ -80,13 +80,13 @@ final class LocalServer implements AutoCloseable {
       return bytes.toString(StandardCharsets.ISO_8859_1);
     }
 
-    void send(String text) throws IOException {
+    public void send(String text) throws IOException {
       out.write(text.replace("\n", "\r\n").getBytes(StandardCharsets.ISO_8859_1));
       out.flush();
     }
 
     /** Reads to the end of the connection; says how it ended and how much arrived. */
-    long readToEnd() {
+    public long readToEnd() {
       long count = 0;
       byte[] buffer = new byte[8192];
       try {
@@ -100,7 +100,7 @@ final class LocalServer implements AutoCloseable {
       return count;
     }
 
-    void drop() throws IOException {
+    public void drop() throws IOException {
       socket.close();
     }
   }
@@ -109,14 +109,14 @@ final class LocalServer implements AutoCloseable {
   private final SSLContext tls;
   private final Script script;
   private final List<Socket> sockets = new CopyOnWriteArrayList<>();
-  final List<String> heads = new CopyOnWriteArrayList<>();
-  final List<Throwable> problems = new CopyOnWriteArrayList<>();
+  public final List<String> heads = new CopyOnWriteArrayList<>();
+  public final List<Throwable> problems = new CopyOnWriteArrayList<>();
   final CompletableFuture<End> end = new CompletableFuture<>();
 
   /**
    * @param tls the server's identity, or null for plain HTTP
    */
-  LocalServer(SSLContext tls, Script script) throws IOException {
+  public LocalServer(SSLContext tls, Script script) throws IOException {
     this.tls = tls;
     this.script = script;
     this.listener = new ServerSocket();
@@ -126,16 +126,16 @@ final class LocalServer implements AutoCloseable {
     Thread.ofVirtual().start(this::accept);
   }
 
-  int port() {
+  public int port() {
     return listener.getLocalPort();
   }
 
   /** Connections accepted, whether or not a request came over them. */
-  int connections() {
+  public int connections() {
     return sockets.size();
   }
 
-  End awaitEnd() throws Exception {
+  public End awaitEnd() throws Exception {
     return end.get(20, TimeUnit.SECONDS);
   }
 
@@ -186,8 +186,8 @@ final class LocalServer implements AutoCloseable {
    * A new identity for {@code names}, made by this JDK's own tool, and a client's trust in it. Made
    * for each run, so that no private key is kept in the repository.
    */
-  record Identity(SSLContext server, SSLContext client) {
-    static Identity forNames(Path directory, String... names) throws Exception {
+  public record Identity(SSLContext server, SSLContext client) {
+    public static Identity forNames(Path directory, String... names) throws Exception {
       Path file = directory.resolve("identity-" + names[0] + ".p12");
       String password = "changeit";
       Process tool =
