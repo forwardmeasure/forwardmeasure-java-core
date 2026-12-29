@@ -1,0 +1,89 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# ForwardMeasure-maintained: Companies House documents this API in prose and publishes no contract.
+# Written from its documentation and checked against public replies on 26 December 2026.
+# It is a host of its own, with a limit of its own.
+openapi: 3.1.0
+info:
+  title: Companies House documents (ForwardMeasure client subset)
+  version: 1.0.0
+servers:
+  - url: https://document-api.company-information.service.gov.uk
+security:
+  - key: []
+paths:
+  /document/{document_id}:
+    get:
+      operationId: getDocumentMetadata
+      tags: [CompaniesHouseDocuments]
+      description: What a filed document is, with its number of pages and its size in each format.
+      parameters:
+        - {name: document_id, in: path, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        '200':
+          description: The document's description.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentMetadata'}
+  /document/{document_id}/content:
+    get:
+      operationId: getDocumentContent
+      tags: [CompaniesHouseDocuments]
+      description: >-
+        Answers 302 to a signed address at s3.eu-west-2.amazonaws.com that soon expires. The key must
+        not be sent there. That request does not count against the Companies House limit.
+      parameters:
+        - {name: document_id, in: path, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        '200':
+          description: The document, from the address that the redirect gave.
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+        '302':
+          description: Where the document is.
+          headers:
+            Location: {required: true, schema: {type: string, format: uri}}
+components:
+  securitySchemes:
+    key: {type: http, scheme: basic, description: 'The API key as the user name, with no password.'}
+  schemas:
+    DocumentMetadata:
+      type: object
+      properties:
+        company_number: {type: string}
+        barcode: {type: [string, 'null']}
+        significant_date: {type: [string, 'null']}
+        significant_date_type: {type: [string, 'null']}
+        category: {type: [string, 'null']}
+        pages: {type: integer, format: int32}
+        filename: {type: [string, 'null']}
+        created_at: {type: string, format: date-time}
+        etag: {type: [string, 'null']}
+        links: {$ref: '#/components/schemas/DocumentLinks'}
+        resources:
+          type: object
+          description: The formats the document can be had in, by content type.
+          additionalProperties: {$ref: '#/components/schemas/DocumentResource'}
+    DocumentLinks:
+      type: object
+      properties:
+        self: {type: string}
+        document: {type: string}
+    DocumentResource:
+      type: object
+      properties:
+        content_length: {type: integer, format: int64, minimum: 0}

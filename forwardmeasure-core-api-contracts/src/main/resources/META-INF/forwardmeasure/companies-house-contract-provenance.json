@@ -1,0 +1,145 @@
+{
+  "companies-house.openapi.json": {
+    "author": "Companies House; joined and repaired by scripts/build-companies-house-contract.py",
+    "description": "A corrected copy, not the original. Companies House's published specification has errors that stop clients from being generated or real replies from being read. This version fixes them for the operations it includes. It is not issued or endorsed by Companies House, whose specification is Crown copyright and is at https://developer-specs.company-information.service.gov.uk/ .",
+    "documentation": "https://developer-specs.company-information.service.gov.uk/",
+    "sha256": "744cb58d6b33d666b59c8a3a3070be07f7989ade5402664870f7cdad10beee63",
+    "repairs": {
+      "array that does not say of what: strings": 6,
+      "closed list of values kept as a note": 48,
+      "colon at the end of a field's name dropped": 1,
+      "keyword with no meaning here dropped: notifications": 1,
+      "list of required fields dropped: real replies omit them": 63,
+      "list of values that does not say of what: strings": 1,
+      "object declared as string": 1,
+      "object described under items": 81,
+      "operation named": 18,
+      "optional parameter marked required": 6,
+      "page of results declared as one object": 1,
+      "paging parameter is a number": 2,
+      "parameter of type query is a string": 1
+    },
+    "published_files": [
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/models/errors.json",
+        "retrieved": "2026-12-26",
+        "sha256": "cbc10ade0689ea7a6f8774f3399dd7c60c16b8fc2476acd9555528fedd098571"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/models/filings.json",
+        "retrieved": "2026-12-26",
+        "sha256": "608a8d97383a513f7f718c082f1df20be9e4f7e0c3f5c72d3b1a573006228114"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/models/genericModels.json",
+        "retrieved": "2026-12-26",
+        "sha256": "c1e9288045319ca8100d9bb1d2b12cff5111f2be37f352d3cf24a808c34ddce4"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/models/insolvency.json",
+        "retrieved": "2026-12-26",
+        "sha256": "aae489b05733a500766118f02d3483182dbbb3047c8fa1e1553f379e6471840b"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/models/officerChanges.json",
+        "retrieved": "2026-12-26",
+        "sha256": "a5a4b6d79c8cc80af1cccb66060ba5f5e67a99c68bb8c190536f0a3cd07ea644"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/models/registeredOfficeAddress.json",
+        "retrieved": "2026-12-26",
+        "sha256": "ca2df09a08c507a20ad2a0df3c93aa265a5c0ed77a20db32a96f21fdfc7f5bd2"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/charges.json",
+        "retrieved": "2026-12-26",
+        "sha256": "4cfb674c032fc04b7b56ff13699878818e4c5faf7283438ccce486e66d2270fa"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/companyAddress.json",
+        "retrieved": "2026-12-26",
+        "sha256": "78321bccf0fd038127c12545a3b823dd1ecef0696447265cb5e2a1375fcc1cca"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/companyOfficerList.json",
+        "retrieved": "2026-12-26",
+        "sha256": "d5c5607205eb3d950e630b6322b4a5855f5eac27dbf01ed2139e8a1ed29394c8"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/companyProfile.json",
+        "retrieved": "2026-12-26",
+        "sha256": "9283fde8578115207cfeca747bb917d6060bff2b4ff7721307dc62f911ed11af"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/companyRegisters.json",
+        "retrieved": "2026-12-26",
+        "sha256": "91211d464cd2193d2d58b9e065141cb2265b3e3b2250e0f269349503f8947e2d"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/companyUKEstablishments.json",
+        "retrieved": "2026-12-26",
+        "sha256": "2ccc75fc10c2ddf2103752f3f6dee0f6cc58c8904b697ebf807df53ede9d36a1"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/disqualifications.json",
+        "retrieved": "2026-12-26",
+        "sha256": "c7ffabf31fb96530055361c03758c1472f078c927219894190a12582d5069752"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/errorModel.json",
+        "retrieved": "2026-12-26",
+        "sha256": "2c8feac9081e85761054c5817658e9bb97ddc9c71c56536c30a8367232441e72"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/exemptions.json",
+        "retrieved": "2026-12-26",
+        "sha256": "23d0cb915413af3244e2194f35e079c11ec42b5938426527fd169d3fefce8aee"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/filingHistory.json",
+        "retrieved": "2026-12-26",
+        "sha256": "d6a5a5d169ba8982592140b78dfb4d902d9c8844e477a67461c8d4689a977bb9"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/insolvency.json",
+        "retrieved": "2026-12-26",
+        "sha256": "f01ca2e69e68cced71cc349d472102da136cd4992cca1692a33e68d932d5748e"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/officerAppointmentList.json",
+        "retrieved": "2026-12-26",
+        "sha256": "63a3724e94a337debfbf16c212c05cbf0edaeb337d7e0ff9f5852b0a4f41389c"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/psc.json",
+        "retrieved": "2026-12-26",
+        "sha256": "a2ac315713c1041782b56c5fac1f70fefde356bbfa18786ab983b386b6c27f67"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/pscModels.json",
+        "retrieved": "2026-12-26",
+        "sha256": "56b9f8ad379a969a07a50abd621dc74a62fa3e9cb1a8a09db5cc32bf62d20fb9"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/pscNotificationList.json",
+        "retrieved": "2026-12-26",
+        "sha256": "169a419075a16d6fc8eae3cfd89818e9df05aaa801e893a22389bf37fcb42241"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/search-companies.json",
+        "retrieved": "2026-12-26",
+        "sha256": "b556142251c922acc30d47e9805986e9145634a015a115c4b9cae8acf1fed9d3"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/search.json",
+        "retrieved": "2026-12-26",
+        "sha256": "c59dc2f9abf08053444528d050668d3df27a7af070a310df0f30a81bdb3097a0"
+      },
+      {
+        "url": "https://developer-specs.company-information.service.gov.uk/api.ch.gov.uk-specifications/swagger-2.0/spec/swagger.json",
+        "retrieved": "2026-12-26",
+        "sha256": "f9f566b30896ebb568a236d2498487b27b9f71edcdeb39d738390f6acb72b3a0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+# https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# A small register, from which the tests generate a client with the platform's shared templates.
+openapi: 3.0.3
+info: {title: Test register, version: "1"}
+servers: [{url: https://register.example}]
+paths:
+  /company/{company_number}/officers:
+    get:
+      operationId: listOfficers
+      parameters:
+        - {name: company_number, in: path, required: true, schema: {type: string}}
+        - {name: start_index, in: query, schema: {type: integer}}
+      responses:
+        "200":
+          description: Officers
+          content: {application/json: {schema: {$ref: "#/components/schemas/OfficerList"}}}
+  /document/{document_id}/content:
+    get:
+      operationId: getDocument
+      parameters:
+        - {name: document_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Document
+          content: {application/pdf: {schema: {type: string, format: binary}}}
+  /watch:
+    post:
+      operationId: watch
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/Officer"}}}
+      responses:
+        "204": {description: Watching}
+components:
+  schemas:
+    OfficerList:
+      type: object
+      properties:
+        total: {type: integer}
+        items: {type: array, items: {$ref: "#/components/schemas/Officer"}}
+    Officer:
+      type: object
+      properties:
+        name: {type: string}
+        appointed_on: {type: string}

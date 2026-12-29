@@ -1,0 +1,141 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# ForwardMeasure-maintained: the SEC documents this API in prose and publishes no contract.
+# Written from its documentation and checked against public replies on 26 December 2026.
+# Every request declares who is asking, in User-Agent. The SEC allows 10 requests in one second.
+openapi: 3.1.0
+info:
+  title: SEC EDGAR submissions (ForwardMeasure client subset)
+  version: 1.0.0
+servers:
+  - url: https://data.sec.gov
+paths:
+  /submissions/CIK{cik}.json:
+    get:
+      operationId: getSubmissions
+      tags: [EdgarSubmissions]
+      description: A filer, its latest filings, and the names of the files that hold older ones.
+      parameters:
+        - {name: cik, in: path, required: true, schema: {type: string, pattern: '^[0-9]{10}$'}}
+      responses:
+        '200':
+          description: The filer.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Submissions'}
+  /submissions/{file}:
+    get:
+      operationId: getOlderFilings
+      tags: [EdgarSubmissions]
+      parameters:
+        - {name: file, in: path, required: true, schema: {type: string, pattern: '^CIK[0-9]{10}-submissions-[0-9]+[.]json$'}}
+      responses:
+        '200':
+          description: Older filings, in the same columns.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FilingColumns'}
+components:
+  schemas:
+    Submissions:
+      type: object
+      required: [cik, name, filings]
+      properties:
+        cik: {type: string}
+        name: {type: string}
+        entityType: {type: [string, 'null']}
+        sic: {type: [string, 'null']}
+        sicDescription: {type: [string, 'null']}
+        ownerOrg: {type: [string, 'null']}
+        ein: {type: [string, 'null']}
+        lei: {type: [string, 'null']}
+        description: {type: [string, 'null']}
+        website: {type: [string, 'null']}
+        investorWebsite: {type: [string, 'null']}
+        category: {type: [string, 'null']}
+        fiscalYearEnd: {type: [string, 'null']}
+        stateOfIncorporation: {type: [string, 'null']}
+        stateOfIncorporationDescription: {type: [string, 'null']}
+        flags: {type: [string, 'null']}
+        phone: {type: [string, 'null']}
+        insiderTransactionForOwnerExists: {type: integer}
+        insiderTransactionForIssuerExists: {type: integer}
+        tickers: {type: array, items: {type: [string, 'null']}}
+        exchanges: {type: array, items: {type: [string, 'null']}}
+        addresses: {$ref: '#/components/schemas/FilerAddresses'}
+        formerNames: {type: array, items: {$ref: '#/components/schemas/FormerName'}}
+        filings: {$ref: '#/components/schemas/Filings'}
+    FilerAddresses:
+      type: object
+      properties:
+        mailing: {$ref: '#/components/schemas/FilerAddress'}
+        business: {$ref: '#/components/schemas/FilerAddress'}
+    FilerAddress:
+      type: object
+      properties:
+        street1: {type: [string, 'null']}
+        street2: {type: [string, 'null']}
+        city: {type: [string, 'null']}
+        stateOrCountry: {type: [string, 'null']}
+        zipCode: {type: [string, 'null']}
+        stateOrCountryDescription: {type: [string, 'null']}
+        isForeignLocation: {type: [integer, 'null']}
+        foreignStateTerritory: {type: [string, 'null']}
+        country: {type: [string, 'null']}
+        countryCode: {type: [string, 'null']}
+    FormerName:
+      type: object
+      properties:
+        name: {type: string}
+        from: {type: [string, 'null'], format: date-time}
+        to: {type: [string, 'null'], format: date-time}
+    Filings:
+      type: object
+      required: [recent, files]
+      properties:
+        recent: {$ref: '#/components/schemas/FilingColumns'}
+        files: {type: array, items: {$ref: '#/components/schemas/OlderFilingsFile'}}
+    OlderFilingsFile:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+        filingCount: {type: integer, format: int64}
+        filingFrom: {type: string, format: date}
+        filingTo: {type: string, format: date}
+    FilingColumns:
+      type: object
+      description: >-
+        One list for each column. The filing at a position is the entries at that position in all of
+        them, so lists of different lengths make the reply unreadable.
+      required: [accessionNumber, filingDate, form, primaryDocument]
+      properties:
+        accessionNumber: {type: array, items: {type: string}}
+        filingDate: {type: array, items: {type: string}}
+        reportDate: {type: array, items: {type: string}}
+        acceptanceDateTime: {type: array, items: {type: string}}
+        act: {type: array, items: {type: string}}
+        form: {type: array, items: {type: string}}
+        fileNumber: {type: array, items: {type: string}}
+        filmNumber: {type: array, items: {type: string}}
+        items: {type: array, items: {type: string}}
+        core_type: {type: array, items: {type: string}}
+        size: {type: array, items: {type: integer, format: int64}}
+        isXBRL: {type: array, items: {type: integer, format: int64}}
+        isInlineXBRL: {type: array, items: {type: integer, format: int64}}
+        isXBRLNumeric: {type: array, items: {type: integer, format: int64}}
+        primaryDocument: {type: array, items: {type: string}}
+        primaryDocDescription: {type: array, items: {type: string}}

@@ -1,0 +1,92 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Corrections to errors in Companies House's published specification, applied to the copy in
+# companies-house.openapi.json. Not issued or endorsed by Companies House. Each was seen in real
+# replies on 26 December 2026, except the words of a resolution and an associated filing, which
+# follow the filing's own. forwardmeasure-platform-openapi-overlay applies them before a client is
+# generated; an action that no longer finds its node fails the build.
+overlay: 1.0.0
+info:
+  title: Companies House corrections seen in real replies
+  version: 1.0.0
+actions:
+  - target: "$.components.schemas.CompanyProfileAccountingReferenceDate.properties"
+    description: The day and month are sent as text
+    update: {day: {type: string}, month: {type: string}}
+  - target: "$.components.schemas.CompanyOfficerListOfficerList.properties"
+    description: The number of inactive officers is sent and not declared
+    update: {inactive_count: {type: integer}}
+  - target: "$.components.schemas.CompanyProfileCompanyProfile.properties"
+    description: Whether an owner's details are protected is sent and not declared
+    update: {has_super_secure_pscs: {type: boolean}}
+  - target: "$.components.schemas.FilingHistoryFilingHistoryItem.properties"
+    description: The date a filing acts from is sent and not declared
+    update: {action_date: {type: string, format: date}}
+  - target: "$.components.schemas.FilingHistoryFilingHistoryItem.properties"
+    description: >-
+      The words that complete a filing's description. They differ with each kind of filing, and some
+      are lists, so they stay untyped here and the connector reads them
+    update:
+      description_values:
+        type: object
+        additionalProperties: true
+        x-field-extra-annotation: '@com.forwardmeasure.core.typeddata.PassThrough("The words differ with each kind of filing, and some are lists")'
+  - target: "$.components.schemas.SearchCompanySearch.allOf"
+    description: The page number is sent and not declared
+    update: {type: object, properties: {page_number: {type: integer}}}
+  - target: "$.components.schemas.SearchRegisteredOfficeAddress.properties"
+    description: The building is sent and not declared
+    update: {premises: {type: string}}
+  - target: "$.components.schemas.FilingHistoryResolution.properties"
+    description: The words that complete a resolution's description, as on the filing itself
+    update:
+      description_values:
+        type: object
+        additionalProperties: true
+        x-field-extra-annotation: '@com.forwardmeasure.core.typeddata.PassThrough("The words differ with each kind of filing, and some are lists")'
+  - target: "$.components.schemas.FilingHistoryAssociatedFiling.properties"
+    description: The words that complete an associated filing's description, as on the filing itself
+    update:
+      description_values:
+        type: object
+        additionalProperties: true
+        x-field-extra-annotation: '@com.forwardmeasure.core.typeddata.PassThrough("The words differ with each kind of filing, and some are lists")'
+  - target: "$.components.schemas.PscModelsPscListLinksType.properties"
+    description: The address of the exemptions is also sent with the list of owners
+    update: {exemptions: {type: string}}
+  - target: "$.components.schemas.CompanyProfileForeignCompanyDetails.properties"
+    description: The legal form of an overseas entity is sent and not declared
+    update: {legal_form: {type: string}}
+  - target: "$.components.schemas.OfficerAppointmentListAppointmentList.properties"
+    description: The numbers of appointments in each state are sent and not declared
+    update: {active_count: {type: integer}, inactive_count: {type: integer}, resigned_count: {type: integer}}
+  - target: "$.components.schemas.ExemptionsCompanyExemptions.properties.links"
+    description: The links are one object and declared as a list; this removes the list
+    remove: true
+  - target: "$.components.schemas.ExemptionsCompanyExemptions.properties"
+    description: The links are one object and declared as a list; this puts the object in its place
+    update: {links: {$ref: '#/components/schemas/ExemptionsLinksType'}}
+  - target: "$.components.schemas.ExemptionsExemptions.properties"
+    description: >-
+      A kind of exemption that is not declared would be dropped without a trace, and a company that
+      relies on it would look as if it had none. Every kind has the same form, so this removes the
+      list of names and the next action keeps whatever kinds are sent
+    remove: true
+  - target: "$.components.schemas.ExemptionsExemptions"
+    description: The exemptions, by the name of their kind
+    update:
+      type: object
+      additionalProperties: {$ref: '#/components/schemas/ExemptionsPscExemptAsTradingOnRegulatedMarketItem'}

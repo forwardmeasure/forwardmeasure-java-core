@@ -1,0 +1,68 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements. See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License. You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# ForwardMeasure-maintained: the SEC publishes filings as files and no contract for them. A host of
+# its own; the SEC's limit of 10 requests in one second covers this one and data.sec.gov together.
+openapi: 3.1.0
+info:
+  title: SEC EDGAR filed documents (ForwardMeasure client subset)
+  version: 1.0.0
+servers:
+  - url: https://www.sec.gov
+paths:
+  /files/company_tickers.json:
+    get:
+      operationId: getListedCompanies
+      tags: [EdgarArchives]
+      description: >-
+        Every company whose shares have a ticker, by position. A company with several tickers is in
+        it several times. The SEC does not promise that it is complete.
+      responses:
+        '200':
+          description: The companies.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ListedCompanies'}
+  /Archives/edgar/data/{cik}/{accession}/{document}:
+    get:
+      operationId: getFiledDocument
+      tags: [EdgarArchives]
+      description: >-
+        One file of a filing, as filed. For a schedule filed as XML, primaryDocument names a page made
+        for reading, in a folder that starts with xsl; the XML is the same name without that folder.
+      parameters:
+        - {name: cik, in: path, required: true, schema: {type: string, pattern: '^[0-9]{1,10}$'}}
+        - {name: accession, in: path, required: true, schema: {type: string, pattern: '^[0-9]{18}$'}}
+        - {name: document, in: path, required: true, schema: {type: string, pattern: '^[A-Za-z0-9_-][A-Za-z0-9._-]*$'}}
+      responses:
+        '200':
+          description: The file.
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+components:
+  schemas:
+    ListedCompanies:
+      type: object
+      additionalProperties: {$ref: '#/components/schemas/ListedCompany'}
+    ListedCompany:
+      type: object
+      description: >-
+        All three are stated today. None is required, so that one entry without it does not cost the
+        thousands of others.
+      properties:
+        cik_str: {type: [integer, 'null'], format: int64}
+        ticker: {type: [string, 'null']}
+        title: {type: [string, 'null']}
