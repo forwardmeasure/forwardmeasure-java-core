@@ -187,7 +187,6 @@
           "facts": {
             "type": "object",
             "description": "New fact key to its definition. A new fact's comparison group, when it names one, is a new group too.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/ExtensionKey"
             },
@@ -199,7 +198,6 @@
           "identifier_schemes": {
             "type": "object",
             "description": "New scheme id to its definition.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/ExtensionKey"
             },
@@ -211,7 +209,6 @@
           "relationship_types": {
             "type": "object",
             "description": "New relationship type id to its definition. It may join platform kinds and subtypes and the layer's own subtypes.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/ExtensionKey"
             },
@@ -223,7 +220,6 @@
           "profiles": {
             "type": "object",
             "description": "Platform kind to what the layer adds to it. The layer adds no kinds: kinds are EntityKind's.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/CatalogueKey"
             },
@@ -262,7 +258,6 @@
           "subtype_additions": {
             "type": "object",
             "description": "Platform subtype id to what the layer adds to it.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/CatalogueKey"
             },
@@ -274,7 +269,6 @@
           "subtypes": {
             "type": "object",
             "description": "New subtype id to its definition. A new subtype may list platform and extension facts and schemes. It carries no scoring_defaults, so it scores with its kind's.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/ExtensionKey"
             },
@@ -297,7 +291,6 @@
               "array",
               "null"
             ],
-            "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/RecognizerLabel"
             },
@@ -308,7 +301,6 @@
               "array",
               "null"
             ],
-            "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/ExtensionKey"
             },
@@ -319,7 +311,6 @@
               "array",
               "null"
             ],
-            "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/ExtensionKey"
             },
@@ -327,7 +318,6 @@
           },
           "identifier_overrides": {
             "type": "object",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/ExtensionKey"
             },
@@ -349,7 +339,8 @@
           "value_type",
           "cardinality",
           "stability",
-          "presentation"
+          "presentation",
+          "ftm"
         ],
         "properties": {
           "label": {
@@ -369,7 +360,6 @@
               "null"
             ],
             "description": "The temporal types a date fact takes, and only a date fact: date (a calendar date at year, month, or day precision), zoned_date_time (an exact moment with its UTC offset), or local_date_time (a wall-clock date and time, zone unknown). A value of any other type is refused (temporal_type_not_allowed). A scored date fact takes only date.",
-            "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/TemporalType"
             },
@@ -387,7 +377,6 @@
               "null"
             ],
             "description": "The values a code fact may take.",
-            "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/CatalogueKey"
             },
@@ -396,7 +385,6 @@
           "allowed_value_labels": {
             "type": "object",
             "description": "The label people read for each allowed value (Organised Crime for organised_crime). A code fact with allowed_values labels every one of them, and nothing else.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/CatalogueKey"
             },
@@ -461,6 +449,9 @@
           },
           "presentation": {
             "$ref": "#/components/schemas/FactPresentation"
+          },
+          "ftm": {
+            "$ref": "#/components/schemas/FtmValueMapping"
           }
         }
       },
@@ -550,7 +541,8 @@
           "format",
           "uniqueness",
           "per_entity",
-          "reassignment"
+          "reassignment",
+          "ftm"
         ],
         "properties": {
           "label": {
@@ -570,7 +562,6 @@
           "issuer_formats": {
             "type": "object",
             "description": "Per issuer, a pattern and a check that replace the scheme's own.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/Issuer"
             },
@@ -597,6 +588,9 @@
                 "type": "null"
               }
             ]
+          },
+          "ftm": {
+            "$ref": "#/components/schemas/FtmValueMapping"
           }
         }
       },
@@ -835,7 +829,8 @@
           "facts",
           "identifier_schemes",
           "labelling",
-          "scoring_defaults"
+          "scoring_defaults",
+          "ftm"
         ],
         "properties": {
           "label": {
@@ -869,7 +864,6 @@
           },
           "identifier_overrides": {
             "type": "object",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/CatalogueKey"
             },
@@ -880,7 +874,6 @@
           },
           "subtypes": {
             "type": "object",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/CatalogueKey"
             },
@@ -919,6 +912,9 @@
           },
           "scoring_defaults": {
             "$ref": "#/components/schemas/ScoringDefaults"
+          },
+          "ftm": {
+            "$ref": "#/components/schemas/FtmEntityMapping"
           }
         }
       },
@@ -970,7 +966,6 @@
           },
           "identifier_overrides": {
             "type": "object",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/CatalogueKey"
             },
@@ -998,6 +993,17 @@
                 "type": "null"
               }
             ]
+          },
+          "ftm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmEntityMapping"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subtype's FtM schema; absent, the kind's."
           }
         }
       },
@@ -1147,7 +1153,6 @@
           "slot_overrides": {
             "type": "object",
             "description": "Per slot (a comparison group or a scheme id), rules that replace the derived ones.",
-            "minProperties": 1,
             "propertyNames": {
               "$ref": "#/components/schemas/CatalogueKey"
             },
@@ -1248,7 +1253,8 @@
           "source_kinds",
           "target_kinds",
           "source_cardinality",
-          "target_cardinality"
+          "target_cardinality",
+          "ftm"
         ],
         "properties": {
           "label": {
@@ -1319,11 +1325,13 @@
               "null"
             ],
             "description": "The temporal types a dated relationship type's valid_from and valid_to take, and only a dated type's. An end of any other type is refused (temporal_type_not_allowed).",
-            "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/TemporalType"
             },
             "default": []
+          },
+          "ftm": {
+            "$ref": "#/components/schemas/FtmLinkMapping"
           }
         }
       },
@@ -1811,6 +1819,391 @@
           "extension_redefines_platform_entry",
           "extension_changes_platform_profile",
           "extension_sets_weights"
+        ]
+      },
+      "FtmSchemaName": {
+        "title": "FtmSchemaName",
+        "type": "string",
+        "description": "A FollowTheMoney schema name (Person, Company, Ownership, ...), checked against the pinned FtM release (forwardmeasure-core-followthemoney).",
+        "pattern": "^[A-Z][A-Za-z]*$"
+      },
+      "FtmPropertyName": {
+        "title": "FtmPropertyName",
+        "type": "string",
+        "description": "A FollowTheMoney property name (birthDate, registrationNumber, ...), checked against the pinned FtM release.",
+        "pattern": "^[a-z][A-Za-z0-9]*$"
+      },
+      "FtmEntityMapping": {
+        "title": "FtmEntityMapping",
+        "type": "object",
+        "description": "The FollowTheMoney schema an entity of this kind or subtype is written as. The catalogue kind and subtype stay the entity's type; the FtM schema is derived from it, for exchange with FtM tools and data. The schema must exist and must not be abstract.",
+        "additionalProperties": false,
+        "required": [
+          "schema"
+        ],
+        "properties": {
+          "schema": {
+            "$ref": "#/components/schemas/FtmSchemaName"
+          },
+          "alternatives": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Other schemata an entity of this kind is written as, each when its condition holds (an organization that is registered or owned is a Company; a government body is a PublicBody).",
+            "items": {
+              "$ref": "#/components/schemas/FtmSchemaAlternative"
+            },
+            "default": []
+          },
+          "set": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "propertyNames": {
+              "$ref": "#/components/schemas/FtmPropertyName"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "FtM property values every entity of this kind carries (a trust: legalForm [trust]).",
+            "default": {}
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "Why the mapping is what it is, when FtM has no exact equivalent."
+          }
+        }
+      },
+      "FtmSchemaAlternative": {
+        "title": "FtmSchemaAlternative",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "when"
+        ],
+        "properties": {
+          "schema": {
+            "$ref": "#/components/schemas/FtmSchemaName"
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "When this schema is used instead of the default."
+          }
+        }
+      },
+      "FtmValueMapping": {
+        "title": "FtmValueMapping",
+        "type": "object",
+        "description": "Where a fact's or identifier scheme's values go in a FollowTheMoney entity (a fact a relationship type names as an attribute goes on the relationship's FtM interval). Exactly one of property, entity, or reason is the value's home: property puts it on the entity; entity makes it a linked entity (a Passport, an Identification); reason says FtM has no place for it, and the value is kept under the entity's extensions.",
+        "additionalProperties": false,
+        "properties": {
+          "property": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmPropertyName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schemata": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "The schemata (and those extending them) that carry property. On an entity of any other schema the value is kept under extensions. Absent: every schema the fact's kinds are written as must have the property.",
+            "items": {
+              "$ref": "#/components/schemas/FtmSchemaName"
+            },
+            "default": []
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmLinkedEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "values": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "For a code value: the FtM value or values each catalogue value is written as (pep_status former: [role.pep.frmr]). A catalogue value with no entry is kept under extensions only.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/CatalogueKey"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "default": {}
+          },
+          "also_extension": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "True when the FtM property is coarser than the catalogue entry (trading_name to alias), so the value is also kept under extensions with its catalogue key.",
+            "default": false
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "Why FtM has no place for the value."
+          }
+        }
+      },
+      "FtmLinkedEntity": {
+        "title": "FtmLinkedEntity",
+        "type": "object",
+        "description": "A value written as its own FtM entity, linked to the entity it describes.",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "property",
+          "holder"
+        ],
+        "properties": {
+          "schema": {
+            "$ref": "#/components/schemas/FtmSchemaName"
+          },
+          "property": {
+            "$ref": "#/components/schemas/FtmPropertyName"
+          },
+          "holder": {
+            "$ref": "#/components/schemas/FtmPropertyName"
+          },
+          "set": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "propertyNames": {
+              "$ref": "#/components/schemas/FtmPropertyName"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "default": {}
+          }
+        }
+      },
+      "FtmLinkMapping": {
+        "title": "FtmLinkMapping",
+        "type": "object",
+        "description": "How a relationship is written in FollowTheMoney: either as an interval entity (schema, with the FtM properties the relationship's source and target fill; reversing a relationship is naming them the other way round), or as an entity-reference property on one end (property, on). Every FtM property named must exist, and its range must accept the FtM schema of the kinds that fill it.",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmSchemaName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_property": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmPropertyName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The FtM property of schema the relationship's source fills."
+          },
+          "target_property": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmPropertyName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The FtM property of schema the relationship's target fills."
+          },
+          "property": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmPropertyName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An entity-reference property on one end, pointing at the other."
+          },
+          "on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "source",
+              "target",
+              null
+            ],
+            "description": "The end that carries property."
+          },
+          "set": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "propertyNames": {
+              "$ref": "#/components/schemas/FtmPropertyName"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "FtM property values every such interval carries (settlor_of: role [settlor]).",
+            "default": {}
+          },
+          "alternatives": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FtmLinkAlternative"
+            },
+            "default": []
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      },
+      "FtmLinkAlternative": {
+        "title": "FtmLinkAlternative",
+        "type": "object",
+        "description": "Another way the relationship is written, when its condition holds.",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmSchemaName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_property": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmPropertyName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The FtM property of schema the relationship's source fills."
+          },
+          "target_property": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmPropertyName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The FtM property of schema the relationship's target fills."
+          },
+          "property": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FtmPropertyName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An entity-reference property on one end, pointing at the other."
+          },
+          "on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "source",
+              "target",
+              null
+            ],
+            "description": "The end that carries property."
+          },
+          "set": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "propertyNames": {
+              "$ref": "#/components/schemas/FtmPropertyName"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "FtM property values every such interval carries (settlor_of: role [settlor]).",
+            "default": {}
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "when"
         ]
       }
     }

@@ -1,0 +1,4 @@
+# FtM 4.13.0 gender values, from followthemoney/types/gender.py (MIT licence, see LICENSE).
+male
+female
+other

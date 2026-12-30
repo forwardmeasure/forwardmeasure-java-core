@@ -54,9 +54,7 @@ public final class ContractValues {
   }
 
   private static <T> List<T> copyNonNullList(List<T> values) {
-    return values.isEmpty()
-        ? Collections.emptyList()
-        : Collections.unmodifiableList(new ArrayList<>(values));
+    return values.isEmpty() ? List.of() : Collections.unmodifiableList(new ArrayList<>(values));
   }
 
   /**
@@ -64,17 +62,13 @@ public final class ContractValues {
    */
   public static <T> Set<T> copySet(Set<T> values, String field) {
     Objects.requireNonNull(values, field);
-    return values.isEmpty()
-        ? Collections.emptySet()
-        : Collections.unmodifiableSet(new LinkedHashSet<>(values));
+    return values.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(values));
   }
 
   /** Returns null when {@code values} is null, else an unmodifiable defensive copy. */
   public static <T> Set<T> copyNullableSet(Set<T> values) {
     if (values == null) return null;
-    return values.isEmpty()
-        ? Collections.emptySet()
-        : Collections.unmodifiableSet(new LinkedHashSet<>(values));
+    return values.isEmpty() ? Set.of() : Collections.unmodifiableSet(new LinkedHashSet<>(values));
   }
 
   /**
@@ -82,17 +76,13 @@ public final class ContractValues {
    */
   public static <K, V> Map<K, V> copyMap(Map<K, V> values, String field) {
     Objects.requireNonNull(values, field);
-    return values.isEmpty()
-        ? Collections.emptyMap()
-        : Collections.unmodifiableMap(new LinkedHashMap<>(values));
+    return values.isEmpty() ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(values));
   }
 
   /** Returns null when {@code values} is null, else an unmodifiable defensive copy. */
   public static <K, V> Map<K, V> copyNullableMap(Map<K, V> values) {
     if (values == null) return null;
-    return values.isEmpty()
-        ? Collections.emptyMap()
-        : Collections.unmodifiableMap(new LinkedHashMap<>(values));
+    return values.isEmpty() ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(values));
   }
 
   /** Returns a new unmodifiable list containing {@code current} (if non-null) plus {@code item}. */
@@ -126,7 +116,7 @@ public final class ContractValues {
     if (current == null || item == null) return current;
     var next = new LinkedHashSet<>(current);
     if (!next.remove(item)) return current;
-    return next.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(next);
+    return next.isEmpty() ? Set.of() : Collections.unmodifiableSet(next);
   }
 
   /**
@@ -144,7 +134,7 @@ public final class ContractValues {
     if (current == null || !current.containsKey(key)) return current;
     var next = new LinkedHashMap<>(current);
     next.remove(key);
-    return next.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(next);
+    return next.isEmpty() ? Map.of() : Collections.unmodifiableMap(next);
   }
 
   /** Whether {@code a} and {@code b} hold the same value. */

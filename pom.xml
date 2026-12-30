@@ -64,6 +64,7 @@
     <module>forwardmeasure-java-core-bom</module>
     <module>forwardmeasure-core-typed-data</module>
     <module>forwardmeasure-core-identifiers</module>
+    <module>forwardmeasure-core-followthemoney</module>
     <module>forwardmeasure-core-dependency-retry</module>
     <module>forwardmeasure-core-outbound-http</module>
     <module>forwardmeasure-core-api-contracts</module>
