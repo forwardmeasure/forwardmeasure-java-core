@@ -11,7 +11,9 @@
 package com.forwardmeasure.core.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.forwardmeasure.core.api.model.ScoringDefaults;
 import com.forwardmeasure.core.api.model.SlotOverride;
@@ -65,5 +67,36 @@ class ContractValuesTest {
     assertEquals(true, ContractValues.equal(tree, other));
     assertEquals(ContractValues.hashOf(tree), ContractValues.hashOf(other));
     assertEquals(false, ContractValues.equal(tree, ContractJson.write(slot("0.71"))));
+  }
+
+  /**
+   * A model's copied list, set or map answers whether it holds a null and refuses changes, empty or
+   * not: the JDK's List.of(), Set.of() and Map.of() throw on that question, so an empty copy is
+   * never one of them (a usage fact's empty iteration failed its checks that way).
+   */
+  @Test
+  void anEmptyCopyAnswersWhetherItHoldsANull() {
+    for (List<String> list :
+        List.of(
+            ContractValues.copyList(List.<String>of(), "list"),
+            ContractValues.copyNullableList(List.<String>of()),
+            ContractValues.copyList(List.of("a"), "list"))) {
+      assertFalse(list.contains(null));
+      assertEquals(-1, list.indexOf(null));
+      assertThrows(UnsupportedOperationException.class, list::clear);
+    }
+    for (Set<String> set :
+        List.of(
+            ContractValues.copySet(Set.<String>of(), "set"),
+            ContractValues.copyNullableSet(Set.<String>of()),
+            ContractValues.copySet(Set.of("a"), "set"))) assertFalse(set.contains(null));
+    for (Map<String, String> map :
+        List.of(
+            ContractValues.copyMap(Map.<String, String>of(), "map"),
+            ContractValues.copyNullableMap(Map.<String, String>of()),
+            ContractValues.copyMap(Map.of("a", "b"), "map"))) {
+      assertFalse(map.containsKey(null));
+      assertFalse(map.containsValue(null));
+    }
   }
 }

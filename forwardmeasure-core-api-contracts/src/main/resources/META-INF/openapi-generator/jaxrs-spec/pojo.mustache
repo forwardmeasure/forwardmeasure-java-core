@@ -256,8 +256,12 @@ public {{>sealed}}class {{classname}} {{#parent}}extends {{{.}}}{{/parent}} {{#v
   }
 
   {{^required}}{{#isNullable}}
-  /** Whether this update names {{baseName}}, null included: a named null clears it. */
-  public boolean has{{nameInPascalCase}}() {
+  /**
+   * Whether this update names {{baseName}}, null included: a named null clears it. Not called
+   * has{{nameInPascalCase}}: MapStruct takes every has-method for a presence check and copies a
+   * present collection without checking it for null, so a named null would fail every copy.
+   */
+  public boolean names{{nameInPascalCase}}() {
     return namedProperties.contains("{{baseName}}");
   }
 

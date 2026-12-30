@@ -1091,12 +1091,13 @@
       "ProfileLabelling": {
         "title": "ProfileLabelling",
         "type": "object",
-        "description": "Facts or schemes, in order. For display_name the first present one wins.",
+        "description": "Facts or schemes, in order. For display_name the first present one wins. jurisdiction lists the country and jurisdiction facts an entity's primary jurisdiction is read from, the first present one winning; a record that states its primary jurisdiction states it as the first. A kind no fact places in a jurisdiction lists none.",
         "additionalProperties": false,
         "required": [
           "display_name",
           "subtitle",
-          "summary"
+          "summary",
+          "jurisdiction"
         ],
         "properties": {
           "display_name": {
@@ -1113,6 +1114,12 @@
             }
           },
           "summary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueKey"
+            }
+          },
+          "jurisdiction": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CatalogueKey"

@@ -133,17 +133,17 @@ class GeneratedModelNullabilityRulesTest {
 
   /**
    * Row 4: optional, nullable — accepts null and preserves RFC 7396 named-null tracking ({@code
-   * has<Property>()}).
+   * names<Property>()}).
    */
   @Test
   void optionalNullableAcceptsNullAndTracksNamedNulls() {
     var problem = new Problem(PlatformProblemType.BAD_REQUEST.getValue(), "Bad Request", 400);
-    assertFalse(problem.hasDetail());
+    assertFalse(problem.namesDetail());
     assertNull(problem.getDetail());
     assertFalse(ContractJson.write(problem).has("detail"));
 
     problem.detail(null);
-    assertTrue(problem.hasDetail());
+    assertTrue(problem.namesDetail());
     assertNull(problem.getDetail());
     assertFalse(ContractJson.write(problem).has("detail"));
   }
