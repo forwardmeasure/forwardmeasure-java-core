@@ -10,23 +10,14 @@
  */
 package com.forwardmeasure.core.server.jaxrs;
 
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.exc.StreamReadException;
 import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.exc.InvalidDefinitionException;
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
-import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
-import com.fasterxml.jackson.databind.node.TreeTraversingParser;
-import com.fasterxml.jackson.databind.util.TokenBuffer;
+import com.forwardmeasure.core.api.JsonBindingViolation;
 import com.forwardmeasure.core.api.JsonReadPolicy;
 import com.forwardmeasure.openworkflow.common.model.PlatformViolationCode;
 import com.forwardmeasure.openworkflow.common.model.Problem;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * A request body Jackson couldn't bind to the contract's model, as the same problem bean validation
@@ -36,17 +27,12 @@ import java.util.regex.Pattern;
  * JacksonRequestBodyReader}), so this is the one mapping for all of them. No rejected value: the
  * field names the input, and what Jackson can recover of it varies with the failure.
  *
- * <p>Jackson raises the same exception types for the server's own faults - a model it can't bind at
- * all, a response it can't write, JSON the server already holds that it converts itself ({@code
- * convertValue}, {@code treeToValue}) - and those stay a 500.
+ * <p>Which field and code is {@link JsonBindingViolation}'s answer, shared with code that reads
+ * part of a request itself. Jackson raises the same exception types for the server's own faults - a
+ * model it can't bind at all, a response it can't write, JSON the server already holds that it
+ * converts itself ({@code convertValue}, {@code treeToValue}) - and those stay a 500.
  */
 public final class JsonBindingProblems {
-  // Jackson reports a required (creator) property that's absent or null only through its message.
-  private static final List<String> MISSING_REQUIRED =
-      List.of("Missing required creator property", "Null value for creator property");
-  // An empty body - absent, as Quarkus's and Jersey's readers treat it before this is reached.
-  private static final String NO_CONTENT = "No content to map due to end-of-input";
-  private static final Pattern ARGUMENT_NAME = Pattern.compile("[A-Za-z0-9_$-]+");
   // The message of a body past JsonReadLimits' guards (Jackson does not say which one it was).
   static final String PAST_READ_LIMITS =
       "Nests deeper than "
@@ -101,123 +87,22 @@ public final class JsonBindingProblems {
   }
 
   public static Problem problem(JsonProcessingException exception) {
-    UnrecognizedPropertyException wrapped = wrappedUnknownField(exception);
-    if (wrapped != null) {
-      String field =
-          exception instanceof JsonMappingException mapping && !mapping.getPath().isEmpty()
-              ? field(mapping.getPath())
-              : wrapped.getPropertyName();
-      return single(field, PlatformViolationCode.UNKNOWN_FIELD);
-    }
-    if (!isRequestFault(exception)) {
-      return RequestProblems.internalError("Unexpected failure processing JSON");
-    }
-    if (!(exception instanceof JsonMappingException mapping)) {
-      return single(RequestProblems.BODY, PlatformViolationCode.NOT_JSON);
-    }
-    String field = field(mapping.getPath());
-    if (mapping instanceof UnrecognizedPropertyException) {
-      return single(field, PlatformViolationCode.UNKNOWN_FIELD);
-    }
-    if (mapping instanceof InvalidFormatException) {
-      return single(field, PlatformViolationCode.INVALID_VALUE);
-    }
-    if (mapping instanceof MismatchedInputException) {
-      String message = mapping.getOriginalMessage() == null ? "" : mapping.getOriginalMessage();
-      boolean missing =
-          message.startsWith(NO_CONTENT) || MISSING_REQUIRED.stream().anyMatch(message::startsWith);
-      return single(
-          field, missing ? PlatformViolationCode.REQUIRED : PlatformViolationCode.WRONG_TYPE);
-    }
-    if (mapping instanceof ValueInstantiationException) {
-      String argument = refusedNullArgument(mapping);
-      if (argument != null) {
-        String required = RequestProblems.BODY.equals(field) ? argument : field + "." + argument;
-        return single(required, PlatformViolationCode.REQUIRED);
-      }
-    }
-    String refusedSetter = refusedNullArgument(mapping);
-    if (refusedSetter != null) {
-      String target =
-          RequestProblems.BODY.equals(field)
-              ? refusedSetter
-              : (field.endsWith("." + refusedSetter) || field.equals(refusedSetter)
-                  ? field
-                  : field + "." + refusedSetter);
-      return single(target, PlatformViolationCode.INVALID_VALUE);
-    }
-    return single(field, PlatformViolationCode.INVALID_VALUE);
+    return JsonBindingViolation.of(exception)
+        .map(violation -> single(violation.field(), violation.code()))
+        .orElseGet(() -> RequestProblems.internalError("Unexpected failure processing JSON"));
   }
 
-  /**
-   * The argument a record or constructor refused as null, by name - {@code
-   * Objects.requireNonNull(spec, "spec")} - which is how a model that isn't generated from the
-   * contract (e.g. forwardmeasure-data-streaming's request records) says a required field is
-   * missing. Null for any other construction failure.
-   */
-  private static String refusedNullArgument(JsonMappingException exception) {
-    if (exception.getCause() instanceof NullPointerException refused
-        && refused.getMessage() != null
-        && ARGUMENT_NAME.matcher(refused.getMessage()).matches()) {
-      return refused.getMessage();
-    }
-    return null;
-  }
-
-  /**
-   * An unknown field a model rejected itself - a closed schema's {@code @JsonAnySetter} throwing
-   * {@link UnrecognizedPropertyException} - which Jackson rethrows wrapped, without the parser, so
-   * {@link #isRequestFault} alone would call it the server's fault. Null otherwise.
-   */
-  private static UnrecognizedPropertyException wrappedUnknownField(
-      JsonProcessingException exception) {
-    if (exception instanceof UnrecognizedPropertyException) return null;
-    for (Throwable cause = exception.getCause(); cause != null; cause = cause.getCause()) {
-      if (cause instanceof UnrecognizedPropertyException unknown) return unknown;
-      if (cause == cause.getCause()) break;
-    }
-    return null;
-  }
-
-  /**
-   * Whether the JSON the client sent is at fault: raised while reading the request, never a model
-   * Jackson can't bind ({@link InvalidDefinitionException}), a failure writing a response, or a
-   * failure reading data already in memory - a tree ({@code treeToValue}) or a token buffer ({@code
-   * convertValue}), which is the server's own data, not the request stream.
-   */
+  /** As {@link JsonBindingViolation#isRequestFault}. */
   static boolean isRequestFault(JsonProcessingException exception) {
-    if (exception instanceof InvalidDefinitionException) return false;
-    if (readsDataInMemory(exception.getProcessor())) return false;
-    if (exception instanceof StreamReadException) return true;
-    return exception instanceof JsonMappingException mapping
-        && mapping.getProcessor() instanceof JsonParser;
-  }
-
-  /**
-   * Jackson's parsers over data already in memory: {@link TreeTraversingParser} and {@code
-   * TokenBuffer.Parser} (a protected class, so recognised as the parser {@link TokenBuffer} nests).
-   */
-  private static boolean readsDataInMemory(Object processor) {
-    return processor instanceof TreeTraversingParser
-        || (processor instanceof JsonParser parser
-            && parser.getClass().getEnclosingClass() == TokenBuffer.class);
+    return JsonBindingViolation.isRequestFault(exception);
   }
 
   private static Problem single(String field, PlatformViolationCode code) {
     return RequestProblems.badRequest(List.of(RequestProblems.violation(field, code, null)));
   }
 
-  /** e.g. {@code steps[2].display_name}; {@code body} when Jackson gives no path. */
+  /** As {@link JsonBindingViolation#field}. */
   static String field(List<JsonMappingException.Reference> path) {
-    StringBuilder field = new StringBuilder();
-    for (JsonMappingException.Reference reference : path) {
-      if (reference.getFieldName() != null) {
-        if (!field.isEmpty()) field.append('.');
-        field.append(reference.getFieldName());
-      } else if (reference.getIndex() >= 0) {
-        field.append('[').append(reference.getIndex()).append(']');
-      }
-    }
-    return field.isEmpty() ? RequestProblems.BODY : field.toString();
+    return JsonBindingViolation.field(path);
   }
 }

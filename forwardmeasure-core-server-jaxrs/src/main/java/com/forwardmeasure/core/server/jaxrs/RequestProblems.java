@@ -10,6 +10,7 @@
  */
 package com.forwardmeasure.core.server.jaxrs;
 
+import com.forwardmeasure.core.api.JsonBindingViolation;
 import com.forwardmeasure.openworkflow.common.model.PlatformProblemType;
 import com.forwardmeasure.openworkflow.common.model.PlatformViolationCode;
 import com.forwardmeasure.openworkflow.common.model.Problem;
@@ -30,7 +31,7 @@ import java.util.UUID;
 public final class RequestProblems {
 
   /** The field name for the request body as a whole. */
-  public static final String BODY = "body";
+  public static final String BODY = JsonBindingViolation.BODY;
 
   private static final int MAX_REJECTED_VALUE_LENGTH = 256;
 
