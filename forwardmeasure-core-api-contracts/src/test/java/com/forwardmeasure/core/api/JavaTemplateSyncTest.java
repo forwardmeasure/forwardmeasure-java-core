@@ -139,7 +139,8 @@ class JavaTemplateSyncTest {
 
   /**
    * A successful binary answer streams to the caller, who closes it; any other answer is processed
-   * as upstream processes it.
+   * as upstream processes it. Closing an unfinished stream aborts its response without draining it,
+   * and concurrent/repeated closes release it only once.
    */
   private static final String BINARY_ANSWER_STREAMED =
       "    try {\n"
@@ -170,8 +171,14 @@ class JavaTemplateSyncTest {
           + "          @SuppressWarnings(\"unchecked\")\n"
           + "          T stream = (T) new"
           + " java.io.FilterInputStream(response.getEntity().getContent()) {\n"
+          + "            private final java.util.concurrent.atomic.AtomicBoolean closed =\n"
+          + "                new java.util.concurrent.atomic.AtomicBoolean();\n"
           + "            @Override public void close() throws IOException {\n"
-          + "              try (response) { super.close(); }\n"
+          + "              // Closing an unread entity stream drains it; abort the owned response"
+          + " instead.\n"
+          + "              if (closed.compareAndSet(false, true)) {\n"
+          + "                response.close(org.apache.hc.core5.io.CloseMode.IMMEDIATE);\n"
+          + "              }\n"
           + "            }\n"
           + "          };\n"
           + "          return stream;\n"

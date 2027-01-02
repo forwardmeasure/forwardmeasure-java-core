@@ -28,7 +28,8 @@
     refuse a string over 20,000,000 characters; nesting and numbers keep Jackson 2's guards,
     the shared JsonReadPolicy values (limits sweep, section 9). And a successful answer to an
     operation that returns binary content (InputStream) streams to the caller, who closes it to
-    release the connection, instead of being read into memory first; every other answer is
+    release the connection, aborting an unfinished body without draining it, instead of being read
+    into memory first; every other answer is
     processed as upstream processes it. And a caller that asks for a
     RawResponse is given any reply unread, whatever its status; read and readElements bind types from
     a stream. JavaTemplateSyncTest states each change. }}
@@ -1280,8 +1281,13 @@ public class ApiClient{{#jsr310}} extends JavaTimeFormatter{{/jsr310}} {
           lastResponseHeaders.set(transformResponseHeaders(response.getHeaders()));
           @SuppressWarnings("unchecked")
           T stream = (T) new java.io.FilterInputStream(response.getEntity().getContent()) {
+            private final java.util.concurrent.atomic.AtomicBoolean closed =
+                new java.util.concurrent.atomic.AtomicBoolean();
             @Override public void close() throws IOException {
-              try (response) { super.close(); }
+              // Closing an unread entity stream drains it; abort the owned response instead.
+              if (closed.compareAndSet(false, true)) {
+                response.close(org.apache.hc.core5.io.CloseMode.IMMEDIATE);
+              }
             }
           };
           return stream;
